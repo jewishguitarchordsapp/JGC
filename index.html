@@ -77,6 +77,15 @@
      scrolling), unlike the plain text .subtabs used elsewhere (admin nav,
      Simple/Advanced, LTR/RTL, Left/Right toggles). */
   .subtabs.song-tabs{overflow-x:visible;}
+  /* Page navigation: one small rounded bar */
+  .pager{display:flex;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:100%;margin:18px auto;padding:4px;background:var(--card,#fff);border:1px solid var(--border);border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .pg-btn{width:38px;height:38px;border-radius:50%;border:none;background:transparent;color:var(--teal-dark);font-size:22px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 0 3px;}
+  .pg-btn:hover:not(:disabled){background:rgba(74,155,155,.13);}
+  .pg-btn:disabled{color:var(--border);cursor:default;}
+  .pg-mid{display:inline-flex;align-items:center;gap:7px;padding:0 8px;font-size:14px;color:var(--muted);white-space:nowrap;}
+  .pg-input{min-width:44px;height:32px;padding:0 4px;border:1px solid var(--border);border-radius:10px;text-align:center;font-size:15px;font-weight:600;color:var(--text);background:var(--bg,#f5f6f7);-moz-appearance:textfield;appearance:textfield;margin:0;}
+  .pg-input::-webkit-outer-spin-button,.pg-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .pg-input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(74,155,155,.18);}
   /* Admin second row (Song Requests / Messages / Error Reports, All Users /
      Lots of Songs Opened / Username Accounts, Overview / Top Songs): pills,
      like the filter buttons on the Users list. */
@@ -2029,10 +2038,17 @@ function pagerHtml(total, page, changeFn, size) {
   const pc = pageCount(total, size);
   if (pc <= 1) return '';
   const p = clampPage(page, total, size);
-  return `<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0;">
-    <button class="btn secondary" ${p<=0?'disabled':''} onclick="${changeFn}(${p-1})">‹ Prev</button>
-    <span class="muted">Page ${p+1} of ${pc}</span>
-    <button class="btn secondary" ${p>=pc-1?'disabled':''} onclick="${changeFn}(${p+1})">Next ›</button>
+  // A small rounded bar: « ‹ [page] of N › »  - type a page number to jump.
+  const he = typeof uiLang !== 'undefined' && uiLang === 'he';
+  const go = `${changeFn}(Math.max(0, Math.min(${pc - 1}, (parseInt(this.value, 10) || 1) - 1)))`;
+  const btn = (to, label, sym, off) => `<button type="button" class="pg-btn" ${off ? 'disabled' : ''} onclick="${changeFn}(${to})" title="${label}" aria-label="${label}">${sym}</button>`;
+  return `<div class="pager no-tr" dir="ltr">
+    ${btn(0, he ? 'עמוד ראשון' : 'First page', '«', p <= 0)}
+    ${btn(p - 1, he ? 'הקודם' : 'Previous page', '‹', p <= 0)}
+    <span class="pg-mid"><input class="pg-input" type="number" inputmode="numeric" min="1" max="${pc}" value="${p+1}" aria-label="${he ? 'מעבר לעמוד' : 'Go to page'}"
+        style="width:${String(pc).length + 2.2}ch" onfocus="this.select()" onchange="${go}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"><span class="pg-of">${he ? 'מתוך' : 'of'} ${pc}</span></span>
+    ${btn(p + 1, he ? 'הבא' : 'Next page', '›', p >= pc - 1)}
+    ${btn(pc - 1, he ? 'עמוד אחרון' : 'Last page', '»', p >= pc - 1)}
   </div>`;
 }
 
