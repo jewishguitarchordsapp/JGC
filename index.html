@@ -222,7 +222,12 @@
   #ytHost:empty{display:none;}
   /* YouTube's embed rules: the player must be at least 200 x 200 px. */
   #ytHost.yt-mini{position:fixed;left:10px;bottom:calc(74px + env(safe-area-inset-bottom));width:200px;margin:0;padding:0;z-index:45;box-shadow:0 6px 18px rgba(0,0,0,.3);border-radius:8px;}
-  #ytHost.yt-mini .yt-wrap{margin:0;background:#000;padding-bottom:0;height:200px;}
+  #ytHost.yt-mini .yt-wrap{margin:0;background:#000;padding-bottom:0;height:200px;border-radius:0 0 8px 8px;}
+  #ytHost .yt-bar{display:none;}
+  #ytHost.yt-hidden{display:none;}
+  #ytHost.yt-mini .yt-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#1f2937;color:#e5e7eb;border-radius:8px 8px 0 0;padding:0 4px 0 10px;height:30px;font-size:12px;touch-action:none;user-select:none;cursor:grab;}
+  #ytHost.yt-mini .yt-bar:active{cursor:grabbing;}
+  #ytHost .yt-close{background:none;border:0;color:#fff;font-size:16px;line-height:1;width:30px;height:30px;cursor:pointer;}
   main.admin-wide ~ #ytHost{display:none;}
   label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px;}
   form .row{display:flex;gap:12px;flex-wrap:wrap;}
@@ -6227,6 +6232,12 @@ const RESUME_WINDOW_KEY = 'jgc_resume_window';
 const RESUME_WINDOWS = { '30m': 30 * 60 * 1000, '7d': 7 * 864e5, '30d': 30 * 864e5 };
 function resumeWindowKey_() { let k = '30m'; try { k = localStorage.getItem(RESUME_WINDOW_KEY) || '30m'; } catch (e) {} return RESUME_WINDOWS[k] ? k : '30m'; }
 function setResumeWindow_(k) { try { localStorage.setItem(RESUME_WINDOW_KEY, k); } catch (e) {} renderSettings_(); }
+// Keep the screen on (Settings > Screen): 'song' (default) = while a song
+// page is open, 'always' = whenever the app is open, 'off' = only during
+// autoscroll / recording, like before.
+const KEEP_AWAKE_KEY = 'jgc_keep_awake';
+function keepAwakeMode_() { let k = 'song'; try { k = localStorage.getItem(KEEP_AWAKE_KEY) || 'song'; } catch (e) {} return ['song', 'always', 'off'].includes(k) ? k : 'song'; }
+function setKeepAwakeMode_(k) { try { localStorage.setItem(KEEP_AWAKE_KEY, k); } catch (e) {} applyKeepAwake_(); renderSettings_(); }
 const APP_LAST_ACTIVE_KEY = 'jgc_last_active_at';
 function markAppActive_() { try { localStorage.setItem(APP_LAST_ACTIVE_KEY, String(Date.now())); } catch (e) {} }
 function appIdleTooLong_() {
@@ -7337,6 +7348,16 @@ function renderSettings_() {
       </div>
     </div>
     <div class="card">
+      <h3>${L('Screen', 'מסך')}</h3>
+      <div class="settings-sub" style="margin:-4px 0 6px;">${L('Stop the screen from going dark while you play. (Uses a little more battery.)', 'למנוע מהמסך להיכבות בזמן שמנגנים. (צורך קצת יותר סוללה.)')}</div>
+      <div class="adv-row instr-row" style="border:none;">
+        <span class="adv-label">${L('Keep the screen on', 'להשאיר את המסך דולק')}</span>
+        <span class="adv-controls instr-pills">
+          ${[['song', L('While a song is open', 'כששיר פתוח')], ['always', L('Always in the app', 'תמיד באפליקציה')], ['off', L('Off', 'כבוי')]].map(([k, lab]) => `<button type="button" class="chip${keepAwakeMode_() === k ? ' active' : ''}" onclick="setKeepAwakeMode_('${k}')">${lab}</button>`).join('')}
+        </span>
+      </div>
+    </div>
+    <div class="card">
       <h3>${L('Language', 'שפה')}</h3>
       <div class="adv-row instr-row" style="border:none;">
         <span class="adv-label">${L('App language', 'שפת האפליקציה')}</span>
@@ -7665,11 +7686,38 @@ function renderDetail() {
 // music doesn't stop when autoscroll starts (or the page re-draws for
 // favoriting, transposing, etc.). Only class changes after it's created,
 // which never reloads it. Removed when leaving the song.
+// During autoscroll the small video can be dragged anywhere by its top bar
+// (the spot is remembered on this device) or closed with ✕ - closing stops
+// the video until autoscroll ends; it then reappears under the song.
+let _ytClosedFor = null;
+// Is the song's YouTube video actually playing? Read from the YouTube
+// player's own status messages (enablejsapi). The small player only comes
+// up during autoscroll when the video was PLAYING when autoscroll started;
+// otherwise the video simply stays out of the way until autoscroll stops.
+let _ytState = -1, _ytMiniShown = null;
+function ytIsPlaying_() { return _ytState === 1 || _ytState === 3; }
+window.addEventListener('message', e => {
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin || '')) return;
+  let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
+  if (!d || typeof d !== 'object') return;
+  if (d.event === 'onStateChange' && typeof d.info === 'number') _ytState = d.info;
+  else if ((d.event === 'infoDelivery' || d.event === 'initialDelivery') && d.info && typeof d.info.playerState === 'number') _ytState = d.info.playerState;
+});
+function ytListen_(iframe) {
+  let n = 0;
+  const ping = () => {
+    try { iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'jgc', channel: 'widget' }), '*'); } catch (e) {}
+    if (++n < 8 && _ytState === -1) setTimeout(ping, 600);
+  };
+  iframe.addEventListener('load', () => setTimeout(ping, 300));
+}
+const YT_POS_KEY = 'jgc_ytmini_pos';
 function syncYouTube_(ytId, mini) {
   const app = document.getElementById('app');
   let host = document.getElementById('ytHost');
-  if (!ytId || view.name !== 'detail') {
-    if (host) { host.innerHTML = ''; host.dataset.yt = ''; host.className = ''; }
+  if (!mini) { _ytClosedFor = null; _ytMiniShown = null; }
+  if (!ytId || view.name !== 'detail' || (mini && _ytClosedFor === ytId)) {
+    if (host) { host.innerHTML = ''; host.dataset.yt = ''; host.className = ''; host.removeAttribute('style'); }
     return;
   }
   if (!host) {
@@ -7677,10 +7725,56 @@ function syncYouTube_(ytId, mini) {
     if (app && app.parentNode) app.parentNode.insertBefore(host, app.nextSibling); else document.body.appendChild(host);
   }
   if (host.dataset.yt !== ytId) {
-    host.innerHTML = `<div class="yt-wrap"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+    _ytState = -1;
+    host.innerHTML = `<div class="yt-bar"><span class="yt-grip" aria-hidden="true">⠿ ${uiLang === 'he' ? 'גררו כדי להזיז' : 'Drag to move'}</span><button type="button" class="yt-close" onclick="closeMiniVideo_()" aria-label="Close video">✕</button></div><div class="yt-wrap"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?playsinline=1&enablejsapi=1${location.origin && location.origin.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : ''}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
     host.dataset.yt = ytId;
+    initMiniVideoDrag_(host);
+    const ifr = host.querySelector('iframe'); if (ifr) ytListen_(ifr);
   }
-  host.classList.toggle('yt-mini', !!mini);
+  // Decide once, when autoscroll starts: small player only if the video is playing.
+  if (mini && _ytMiniShown === null) _ytMiniShown = ytIsPlaying_();
+  const showMini = !!mini && _ytMiniShown;
+  host.classList.toggle('yt-mini', showMini);
+  host.classList.toggle('yt-hidden', !!mini && !showMini);
+  if (showMini) placeMiniVideo_(host); else host.removeAttribute('style');
+  const cs = document.getElementById('chartScroll'); if (cs) cs.classList.toggle('has-yt', showMini);
+}
+function closeMiniVideo_() {
+  const host = document.getElementById('ytHost');
+  _ytClosedFor = host ? host.dataset.yt : null;
+  if (host) { host.innerHTML = ''; host.dataset.yt = ''; host.className = ''; host.removeAttribute('style'); }
+}
+function placeMiniVideo_(host) {
+  let pos = null; try { pos = JSON.parse(localStorage.getItem(YT_POS_KEY) || 'null'); } catch (e) {}
+  if (!pos || typeof pos.x !== 'number') { host.removeAttribute('style'); return; }
+  const w = host.offsetWidth || 200, h = host.offsetHeight || 230;
+  const x = Math.max(4, Math.min(window.innerWidth - w - 4, pos.x));
+  const y = Math.max(4, Math.min(window.innerHeight - h - 4, pos.y));
+  host.style.left = x + 'px'; host.style.top = y + 'px'; host.style.bottom = 'auto';
+}
+function initMiniVideoDrag_(host) {
+  const bar = host.querySelector('.yt-bar'); if (!bar) return;
+  let start = null;
+  bar.addEventListener('pointerdown', e => {
+    if (!host.classList.contains('yt-mini') || e.target.closest('.yt-close')) return;
+    const r = host.getBoundingClientRect();
+    start = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  });
+  bar.addEventListener('pointermove', e => {
+    if (!start) return;
+    const w = host.offsetWidth, h = host.offsetHeight;
+    const x = Math.max(4, Math.min(window.innerWidth - w - 4, e.clientX - start.dx));
+    const y = Math.max(4, Math.min(window.innerHeight - h - 4, e.clientY - start.dy));
+    host.style.left = x + 'px'; host.style.top = y + 'px'; host.style.bottom = 'auto';
+  });
+  const end = () => {
+    if (!start) return; start = null;
+    const r = host.getBoundingClientRect();
+    try { localStorage.setItem(YT_POS_KEY, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch (err) {}
+  };
+  bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
 }
 
 // Shrinks the "Chords in song: ..." chip row (via the --cu-scale CSS
@@ -7940,21 +8034,28 @@ async function acquireWakeLock_() {
     screenWakeLock.addEventListener('release', () => { screenWakeLock = null; });
   } catch (e) { screenWakeLock = null; startKeepAwakeVideo_(); }
 }
+function wantScreenOn_() {
+  if (playerState && playerState.playing) return true;
+  if (typeof _rec !== 'undefined' && _rec && _rec.recorder && _rec.recorder.state === 'recording') return true;
+  const m = keepAwakeMode_();
+  return m === 'always' || (m === 'song' && view && view.name === 'detail');
+}
+function applyKeepAwake_() { if (document.hidden) return; if (wantScreenOn_()) acquireWakeLock_(); else releaseWakeLock_(); }
 function releaseWakeLock_() {
-  if (_rec && _rec.recorder && _rec.recorder.state === 'recording') return; // recording keeps the screen on
+  if (wantScreenOn_()) return; // autoscroll, recording or the Keep-screen-on setting still wants it
   try { if (screenWakeLock) screenWakeLock.release(); } catch (e) {}
   screenWakeLock = null;
   stopKeepAwakeVideo_();
 }
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && playerState.playing) acquireWakeLock_();
+  if (!document.hidden) applyKeepAwake_();
 });
 function stopPlayMode() {
-  releaseWakeLock_();
   clearInterval(playerState.timer);
   playerState.timer = null;
   playerState.playing = false;
   playerState.paused = false;
+  applyKeepAwake_(); // screen stays on only if the Keep-screen-on setting (or recording) wants it
   // Only re-render the detail page if we're actually still looking at it.
   // This can also fire from startScroll's own "chart got removed from the
   // DOM" check above, which means the user already navigated away entirely
@@ -11553,6 +11654,7 @@ function renderHeaderTitle() {
 function render() {
   const appEl = document.getElementById('app');
   if (view.name !== 'detail') syncYouTube_(null);
+  try { applyKeepAwake_(); } catch (e) {}
   if (appEl) appEl.classList.toggle('admin-wide', view.name === 'admin');
   renderHeaderTitle();
   renderNav();
