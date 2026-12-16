@@ -2993,7 +2993,7 @@ async function supaApi(action, fields) {
     // songs. Just make sure the saved sign-in has been restored first (read
     // from this device, no network), so the very first song opened right
     // after the app starts isn't asked for as a signed-out visitor.
-    try { await getSupa_().auth.getSession(); } catch (e) {}
+    try { await withTimeout_(getSupa_().auth.getSession(), 2500); } catch (e) {}
     const charts = await songChartsRpc_([fields.id], !!fields.bulk);
     if (charts) {
       const row = charts.songs.find(r => r.id === fields.id);
@@ -4378,9 +4378,13 @@ function loadSongContentFor(id, bulk) {
   const askedAt = cachedSong && cachedSong.updated_at;
   const run = (async () => {
     let lastErr = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    // Patient retries: right after the app opens, the sign-in is often still
+    // being restored (the first request is refused) or the first request is
+    // slow. Waits 0.6s, 1.5s, 3s, 5s between tries before giving up.
+    const waits = [0, 600, 1500, 3000, 5000];
+    for (let attempt = 0; attempt < waits.length; attempt++) {
       try {
-        if (attempt) await new Promise(z => setTimeout(z, 600));
+        if (attempt) await new Promise(z => setTimeout(z, waits[attempt]));
         const req = api('songContent', bulk ? { id, bulk: true } : { id });
         // On a slow connection the answer can arrive after we've stopped
         // waiting for it - use it anyway (it used to be thrown away, so the
@@ -4396,7 +4400,7 @@ function loadSongContentFor(id, bulk) {
         break;
       } catch (err) { lastErr = err; console.warn('Song text load failed (try ' + (attempt + 1) + ')', err && err.message); if (err && err.message === CHART_LIMIT_MSG) break; }
     }
-    if (lastErr) { const sg = songs.find(s => s.id === id); if (sg && sg.chords_lyrics === undefined) { sg._contentError = true; sg._contentLimited = lastErr.message === CHART_LIMIT_MSG; } }
+    if (lastErr) { const sg = songs.find(s => s.id === id); if (sg && sg.chords_lyrics === undefined) { sg._contentError = true; sg._contentErrAt = Date.now(); sg._contentLimited = lastErr.message === CHART_LIMIT_MSG; } }
   })().finally(() => {
     delete _songTextInflight[id];
     if (view.name === 'detail' && view.id === id) renderDetail();
@@ -4417,6 +4421,12 @@ function ensureChartWatchdog_() {
   _chartWatchdog = setInterval(() => {
     const song = view.name === 'detail' ? songs.find(s => s.id === view.id) : null;
     if (song && song.chords_lyrics !== undefined) showChartIfOpen_(song.id);
+    // After a failed load, keep trying quietly for a minute while the song
+    // stays open (e.g. the sign-in finished restoring a moment later).
+    if (song && song._contentError && !song._contentLimited && song.chords_lyrics === undefined
+        && Date.now() - (song._contentErrAt || 0) < 60000 && !_songTextInflight[song.id]) {
+      delete song._contentError; loadSongContentFor(song.id); return;
+    }
     if (!song || song.chords_lyrics !== undefined || song._contentError) { clearInterval(_chartWatchdog); _chartWatchdog = null; return; }
     if (!_songTextInflight[song.id]) loadSongContentFor(song.id);
   }, 3000);
