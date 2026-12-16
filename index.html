@@ -4867,6 +4867,22 @@ const SUP_PLACEHOLDER = '\u0001';
 // is stashed as a same-length run of placeholder characters so it still
 // counts correctly toward column widths, then restored once each token's
 // final display text is built.
+// One word on a chord row -> how to show it when transposed. Handles chords
+// wrapped in brackets or punctuation - "(Gb)", "[Am]", "Em,", "|G", "C-" -
+// and the ♭/♯ symbols, and leaves words that aren't chords ("Intro:",
+// "Chorus", "x2") exactly as typed instead of mangling or skipping them.
+// part = the token as displayed (chord extensions replaced by same-length
+// placeholders), real = the same token as plain text.
+function transposeChordToken_(part, real, semitones) {
+  const m = String(real).match(/^([(\[{|\-–~*]*)(.*?)([)\]}|,.;:!?\-–~*]*)$/);
+  const core = m ? m[2] : real;
+  const norm = core.replace(/♭/g, 'b').replace(/♯/g, '#');
+  if (!norm || !CHORD_TOKEN_RE.test(norm)) return { display: part, chord: null };
+  const pre = m[1].length, suf = m[3].length;
+  const coreShown = part.slice(pre, part.length - suf).replace(/♭/g, 'b').replace(/♯/g, '#');
+  const out = formatChordSymbol(transposeChord(coreShown, semitones));
+  return { display: part.slice(0, pre) + out + part.slice(part.length - suf), chord: transposeChord(norm, semitones) };
+}
 function renderFixedChordRow_(html, semitones, isRtl) {
   const stash = [];
   const protectedHtml = html.replace(/<sup>([\s\S]*?)<\/sup>/gi, (m, inner) => {
@@ -4906,8 +4922,9 @@ function renderFixedChordRow_(html, semitones, isRtl) {
     const tokenLen = part.length;
     const startCol = col;
     col += tokenLen;
-    const rawTransposed = transposeChord(part, semitones || 0);
-    const displayed = formatChordSymbol(rawTransposed)
+    const realToken = (partsReal[idx] || part).trim();
+    const tk = transposeChordToken_(part, realToken, semitones || 0);
+    const displayed = tk.display
       .replace(new RegExp(SUP_PLACEHOLDER + '+', 'g'), () => stash.shift());
     // Each chord keeps reading left-to-right in the order it was typed
     // (column 0 first, increasing after), over both formats:
@@ -4929,9 +4946,9 @@ function renderFixedChordRow_(html, semitones, isRtl) {
     const edgeStyle = isRtl
       ? `right:${totalLen - startCol - tokenLen}ch`
       : `left:${startCol}ch`;
-    const realToken = (partsReal[idx] || part).trim();
-    const dataChord = transposeChord(realToken, semitones || 0);
-    spans.push(`<span class="chord-tap" data-chord="${escapeHtml(dataChord)}" style="position:absolute;${edgeStyle};top:0;white-space:nowrap;">${displayed}</span>`);
+    spans.push(tk.chord
+      ? `<span class="chord-tap" data-chord="${escapeHtml(tk.chord)}" style="position:absolute;${edgeStyle};top:0;white-space:nowrap;">${displayed}</span>`
+      : `<span style="position:absolute;${edgeStyle};top:0;white-space:nowrap;">${displayed}</span>`);
   });
   return spans.join('');
 }
@@ -5865,7 +5882,11 @@ function looksLikeChordLine(line) {
   const t = line.trim();
   if (!t) return false;
   const tokens = t.split(/\s+/);
-  return tokens.length > 0 && tokens.every(isChordToken);
+  // A label at the start ("Intro:", "Chorus:", "פזמון:") is fine if the rest are chords.
+  let i = 0; while (i < tokens.length - 1 && /:$/.test(tokens[i]) && !isChordToken(tokens[i])) i++;
+  const rest = tokens.slice(i);
+  const strip = tok => tok.replace(/^[(\[{|\-–~*]+|[)\]}|,.;:!?\-–~*]+$/g, '').replace(/♭/g, 'b').replace(/♯/g, '#');
+  return rest.length > 0 && rest.every(tok => isChordToken(tok) || (strip(tok) && isChordToken(strip(tok))));
 }
 // aligns (optional): per-line 'left'/'right' overrides set in the editor,
 // indexed like the text's lines; saved as data-align on that line's <p>.
