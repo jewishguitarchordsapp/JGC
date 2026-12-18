@@ -203,6 +203,9 @@
   .play-float-bar .drag-handle svg{width:16px;height:16px;display:block;transform:rotate(90deg);}
   .play-float-bar .play-btn{flex:none;}
   .play-float-bar .stop-btn{background:#8a9096;font-size:11px;}
+  .play-float-bar .pf-collapse{width:30px;height:22px;border:none;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0;}
+  .play-float-bar.collapsed{padding:4px;opacity:.8;}
+  .play-float-bar .pf-expand{width:38px;height:38px;border-radius:50%;border:none;background:var(--teal);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   .play-float-bar .speed-group{display:flex;flex-direction:column;align-items:center;gap:6px;background:#f0f2f3;border-radius:14px;padding:8px 4px;font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;}
   .play-float-bar .speed-group button{width:24px;height:24px;border-radius:50%;border:none;background:#fff;color:var(--teal-dark);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;flex:none;}
   .chord-line{position:relative;line-height:2.7em;font-size:calc(17px + var(--chart-step,0px));font-weight:var(--chart-fw,400);padding:0 6px;unicode-bidi:plaintext;white-space:nowrap;}
@@ -4883,13 +4886,16 @@ const SUP_PLACEHOLDER = '\u0001';
 // "Chorus", "x2") exactly as typed instead of mangling or skipping them.
 // part = the token as displayed (chord extensions replaced by same-length
 // placeholders), real = the same token as plain text.
+// Invisible characters that often hide inside chords copied from Word or
+// Hebrew text (direction marks, zero-width spaces, soft hyphens...).
+const INVISIBLE_CHARS_RE = /[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
 function transposeChordToken_(part, real, semitones) {
-  const m = String(real).match(/^([(\[{|\-–~*]*)(.*?)([)\]}|,.;:!?\-–~*]*)$/);
+  const m = String(real).match(/^([(\[{|\-–~*\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]*)(.*?)([)\]}|,.;:!?\-–~*\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]*)$/);
   const core = m ? m[2] : real;
-  const norm = core.replace(/♭/g, 'b').replace(/♯/g, '#');
+  const norm = core.replace(INVISIBLE_CHARS_RE, '').replace(/♭/g, 'b').replace(/♯/g, '#');
   if (!norm || !CHORD_TOKEN_RE.test(norm)) return { display: part, chord: null };
   const pre = m[1].length, suf = m[3].length;
-  const coreShown = part.slice(pre, part.length - suf).replace(/♭/g, 'b').replace(/♯/g, '#');
+  const coreShown = part.slice(pre, part.length - suf).replace(INVISIBLE_CHARS_RE, '').replace(/♭/g, 'b').replace(/♯/g, '#');
   const out = formatChordSymbol(transposeChord(coreShown, semitones));
   return { display: part.slice(0, pre) + out + part.slice(part.length - suf), chord: transposeChord(norm, semitones) };
 }
@@ -5020,8 +5026,8 @@ function extractChordTokensFromHtml(html, transposeSemitones) {
     if (!cls.includes('red')) return;
     const text = (p.textContent || '').replace(/ /g, ' ');
     text.split(/\s+/).forEach(tok => {
-      const t = tok.trim();
-      if (t && /^[A-Ga-g]/.test(t)) found.add(transposeChord(t, transposeSemitones || 0));
+      const t = tok.trim().replace(INVISIBLE_CHARS_RE, '').replace(/^[(\[{|\-–~*]+|[)\]}|,.;:!?\-–~*]+$/g, '').replace(/♭/g, 'b').replace(/♯/g, '#');
+      if (t && CHORD_TOKEN_RE.test(t)) found.add(transposeChord(t, transposeSemitones || 0));
     });
   });
   return Array.from(found);
@@ -5895,7 +5901,7 @@ function looksLikeChordLine(line) {
   // A label at the start ("Intro:", "Chorus:", "פזמון:") is fine if the rest are chords.
   let i = 0; while (i < tokens.length - 1 && /:$/.test(tokens[i]) && !isChordToken(tokens[i])) i++;
   const rest = tokens.slice(i);
-  const strip = tok => tok.replace(/^[(\[{|\-–~*]+|[)\]}|,.;:!?\-–~*]+$/g, '').replace(/♭/g, 'b').replace(/♯/g, '#');
+  const strip = tok => tok.replace(INVISIBLE_CHARS_RE, '').replace(/^[(\[{|\-–~*]+|[)\]}|,.;:!?\-–~*]+$/g, '').replace(/♭/g, 'b').replace(/♯/g, '#');
   return rest.length > 0 && rest.every(tok => isChordToken(tok) || (strip(tok) && isChordToken(strip(tok))));
 }
 // aligns (optional): per-line 'left'/'right' overrides set in the editor,
@@ -7200,15 +7206,43 @@ function toggleFavoriteFor(songId) {
 /* ============================================================
    KNOWN CHORDS PICKER
    ============================================================ */
+// Every chord that appears in any song, plus common ones (maj7, m7, sus...)
+// even if no song uses them yet - grouped one row per root note.
+const EXTRA_CHORD_QUALITIES = ['maj7', 'm7', 'sus2', 'sus4', 'add9', '6', 'dim'];
+const CHORD_QUALITY_ORDER = ['', 'm', '7', 'maj7', 'm7', 'sus2', 'sus4', 'add9', '6', 'm6', '9', 'm9', '11', '13', 'dim', 'dim7', 'aug', '5'];
+function knownChordGroups_() {
+  const all = new Set(COMMON_CHORDS);
+  ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'Bb', 'Eb'].forEach(r => ['', 'm', '7'].concat(EXTRA_CHORD_QUALITIES).forEach(q => all.add(r + q)));
+  ['C#m', 'F#m', 'G#m', 'C#7', 'F#7', 'G#7', 'C#m7', 'F#m7', 'G#m7', 'Ab', 'Abmaj7'].forEach(c => all.add(c));
+  (songs || []).forEach(sg => (sg.chords_used || []).forEach(c => { if (c && CHORD_TOKEN_RE.test(c)) all.add(c); }));
+  effectiveKnownChords().forEach(c => all.add(c));
+  const groups = {};
+  all.forEach(c => {
+    const m = c.match(/^([A-G](?:#|b)?)(.*)$/); if (!m) return;
+    const idx = noteIndex(m[1]); if (idx < 0) return;
+    (groups[idx] = groups[idx] || []).push({ c, root: m[1], q: m[2] });
+  });
+  const qRank = q => { const base = q.split('/')[0]; const i = CHORD_QUALITY_ORDER.indexOf(base); return (i < 0 ? 50 : i) + (q.includes('/') ? 100 : 0); };
+  return Object.keys(groups).map(Number).sort((a, b) => a - b).map(idx => ({
+    label: [...new Set(groups[idx].map(x => x.root))].sort((a, b) => (a.length - b.length) || (a.includes('#') ? -1 : 1)).join(' / '),
+    chords: groups[idx].sort((a, b) => qRank(a.q) - qRank(b.q) || a.c.localeCompare(b.c)).map(x => x.c),
+  }));
+}
 function renderKnownChords() {
   if (!currentUser) { document.getElementById('app').innerHTML = '<div class="empty">Sign in to set your known chords.</div>'; return; }
+  const known = effectiveKnownChords();
   let html = `<span class="backlink" onclick="goTo('list')">‹ Back to Songs</span>
     <h2>${viewAsUser ? escapeHtml(viewAsUser.name) + `'s known chords` : 'Chords you know'}</h2>
     <p class="muted">Tap the chords you can already play. "Known Songs" will show songs that only use these.</p>
-    <div class="grid-cats" id="chordPicker">` +
-    COMMON_CHORDS.map(c => `<span class="chip ${effectiveKnownChords().includes(c)?'toggle-on':''}" onclick="toggleKnownChord('${c}')">${formatChordLabel(c)}</span>`).join('') +
+    <div id="chordPicker">` +
+    knownChordGroups_().map(g => `<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--border);">
+      <b class="no-tr" style="width:58px;flex:none;padding-top:5px;font-size:13px;color:var(--teal-dark);">${escapeHtml(g.label.replace(/b/g, '♭'))}</b>
+      <div class="grid-cats" style="margin:0;">${g.chords.map(c => `<span class="chip ${known.includes(c)?'toggle-on':''}" onclick="toggleKnownChord('${escapeHtml(c)}')">${formatChordLabel(c)}</span>`).join('')}</div>
+    </div>`).join('') +
     `</div><div style="margin-top:14px"><button class="btn" onclick="saveKnownChords()">Save</button> <span id="kcStatus" class="status"></span></div>`;
+  const keepY = window.scrollY;
   document.getElementById('app').innerHTML = html;
+  if (view.name === 'knownChords') window.scrollTo(0, keepY);
 }
 function toggleKnownChord(c) {
   // During "View As" this mutates the impersonated user's own known-chords
@@ -8252,8 +8286,22 @@ async function doneRecording_() {
   }
   closeModal(); discardRecording_();
 }
+// The controls can be folded into one small button so they don't cover the
+// lyrics (remembered on this device).
+let floatBarCollapsed = (() => { try { return localStorage.getItem('jgc_float_collapsed') === '1'; } catch (e) { return false; } })();
+function setFloatCollapsed_(v) {
+  floatBarCollapsed = !!v;
+  try { localStorage.setItem('jgc_float_collapsed', v ? '1' : '0'); } catch (e) {}
+  const bar = document.getElementById('playFloatBar');
+  if (bar) { bar.outerHTML = playFloatBarHtml(); initPlayFloatBar(); }
+}
 function playFloatBarHtml() {
   const posStyle = floatBarPos ? `left:${floatBarPos.x}px; top:${floatBarPos.y}px; right:auto; bottom:auto; transform:none;` : '';
+  if (floatBarCollapsed) {
+    return `<div class="play-float-bar collapsed" id="playFloatBar" style="${posStyle}">
+      <button class="pf-expand" onclick="setFloatCollapsed_(false)" title="Show controls" aria-label="Show controls">${playerState.paused ? '▶' : '⋯'}</button>
+    </div>`;
+  }
   return `<div class="play-float-bar" id="playFloatBar" style="${posStyle}">
     <span class="drag-handle" id="playFloatHandle" title="Drag to move">${SVG_ICONS.dragHandle}</span>
     <button class="play-btn" onclick="pausePlay()" title="${playerState.paused ? 'Resume' : 'Pause'}">${playerState.paused ? '▶' : '⏸'}</button>
@@ -8263,6 +8311,7 @@ function playFloatBarHtml() {
       <span>${playerState.speed.toFixed(1)}x</span>
       <button onclick="changeSpeed(-0.2)" title="Slower">▼</button>
     </div>
+    <button class="pf-collapse" onclick="setFloatCollapsed_(true)" title="Hide controls" aria-label="Hide controls">–</button>
   </div>`;
 }
 // Pointer Events cover mouse, touch and pen with one code path. Only the
@@ -9975,7 +10024,10 @@ function renderChatMessages(list, opts) {
       const replyLink = m.id ? ` · <span class="msg-reply" onclick="startMsgQuote_('${ctx}','${escapeHtml(m.id)}')">↩ Reply</span>` : '';
       const reacts = msgReactsText_(m);
       const hideText = m.image_status && m.text === '📷';
-      return `<div class="msg ${m.sender}${reacts ? ' has-react' : ''}" data-msg-id="${escapeHtml(m.id || '')}" data-ctx="${ctx}">${m.reply_to_type ? replyRefBoxHtml_(m, ctx) : ''}${msgQuoteBoxHtml_(m, ctx)}${hideText ? '' : `<span class="msg-text">${escapeHtml(m.text)}</span>`}${m.image_status ? `<div class="msg-img-wrap">${msgImageHtml_(m, ctx)}</div>` : ''}<div class="meta">${new Date(m.created_at).toLocaleString()}${editedTag}${replyLink}${editLink}</div><span class="msg-reacts" onclick="event.stopPropagation();openMsgReactMenu_(this.closest('.msg'))" title="Reactions">${escapeHtml(reacts)}</span></div>`;
+      // "admin"/"user" here are the SIDE classes (admin = right, teal): each
+      // person sees their OWN messages on the right, like other chat apps.
+      const side = ctx === 'user' ? (m.sender === 'user' ? 'admin' : 'user') : m.sender;
+      return `<div class="msg ${side}${reacts ? ' has-react' : ''}" data-msg-id="${escapeHtml(m.id || '')}" data-ctx="${ctx}">${m.reply_to_type ? replyRefBoxHtml_(m, ctx) : ''}${msgQuoteBoxHtml_(m, ctx)}${hideText ? '' : `<span class="msg-text">${escapeHtml(m.text)}</span>`}${m.image_status ? `<div class="msg-img-wrap">${msgImageHtml_(m, ctx)}</div>` : ''}<div class="meta">${new Date(m.created_at).toLocaleString()}${editedTag}${replyLink}${editLink}</div><span class="msg-reacts" onclick="event.stopPropagation();openMsgReactMenu_(this.closest('.msg'))" title="Reactions">${escapeHtml(reacts)}</span></div>`;
     }).join('') || '<div class="muted">No messages yet — say hi!</div>';
 }
 // Mirrors Code.gs's YOUTUBE_URL_RE — a shape check only (youtu.be/<id>,
