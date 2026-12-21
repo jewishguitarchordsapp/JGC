@@ -11832,6 +11832,7 @@ function render() {
   else if (view.name === 'contact') renderContact();
   else if (view.name === 'admin') renderAdmin();
   maybeStartOnboardingTour();
+  maybeShowAnnouncement_();
   updateBadges_();
 }
 
@@ -11846,6 +11847,47 @@ function render() {
    or a cleared browser just sees it again, which is harmless.
    ============================================================ */
 const ONBOARDING_KEY = 'jgc_onboarding_v1_done';
+// One-time "what's new" popups: each shows once per device, on the Home or
+// Songs page (never in the middle of a song). People who are brand new
+// (haven't done the welcome tour yet) don't get them. Add a new entry to
+// announce something else later - give it a new id.
+const ANNOUNCEMENTS = [
+  { id: 'capo-original-key-2026-12',
+    title: ['New: songs in their original key', 'חדש: שירים בסולם המקורי'],
+    text: ['Some songs are written with a capo. You can now choose to always see them in their original key instead - the capo is taken off and the chords are changed to match.',
+           'חלק מהשירים כתובים עם קאפו. עכשיו אפשר לבחור לראות אותם תמיד בסולם המקורי - הקאפו יורד והאקורדים משתנים בהתאם.'],
+    note: ['You can change this anytime in Settings › Capo.', 'אפשר לשנות את זה בכל זמן בהגדרות › קאפו.'],
+    yes: ['Turn it on', 'להפעיל'], no: ['Keep as is', 'להשאיר כמו שזה'],
+    onYes: () => { displayPrefs.capoMode = 'none'; saveDisplayPrefs_(); playerState.songId = null; } },
+];
+const ANNOUNCE_KEY_PREFIX = 'jgc_announce_seen_';
+let _announceOpen = false;
+function maybeShowAnnouncement_() {
+  if (_announceOpen || onboardingActive || !currentUser || viewAsUser || currentUser.pending || currentUser.rejected) return;
+  if (!['home', 'list'].includes(view.name)) return;
+  let tourDone = false; try { tourDone = !!localStorage.getItem(ONBOARDING_KEY); } catch (e) { return; }
+  const a = ANNOUNCEMENTS.find(x => { try { return !localStorage.getItem(ANNOUNCE_KEY_PREFIX + x.id); } catch (e) { return false; } });
+  if (!a) return;
+  if (!tourDone) { ANNOUNCEMENTS.forEach(x => { try { localStorage.setItem(ANNOUNCE_KEY_PREFIX + x.id, '1'); } catch (e) {} }); return; } // brand new: nothing is "new" to them
+  _announceOpen = true;
+  setTimeout(() => {
+    if (document.getElementById('modalBackdrop') || !['home', 'list'].includes(view.name)) { _announceOpen = false; return; }
+    const i = uiLang === 'he' ? 1 : 0;
+    openModal(`<div class="no-tr" dir="${i ? 'rtl' : 'ltr'}"><h2 style="margin-top:0;">✨ ${escapeHtml(a.title[i])}</h2>
+      <p>${escapeHtml(a.text[i])}</p>
+      <p class="muted" style="font-size:13px;">${escapeHtml(a.note[i])}</p>
+      <div class="modal-actions"><button class="btn secondary" onclick="closeAnnouncement_(false)">${escapeHtml(a.no[i])}</button><button class="btn" onclick="closeAnnouncement_(true)">${escapeHtml(a.yes[i])}</button></div></div>`);
+    const bd = document.getElementById('modalBackdrop'); if (bd) bd.onclick = e => { if (e.target.id === 'modalBackdrop') closeAnnouncement_(false); };
+    document.removeEventListener('keydown', modalEscHandler_);
+    window.__announceId = a.id;
+  }, 900);
+}
+function closeAnnouncement_(yes) {
+  const a = ANNOUNCEMENTS.find(x => x.id === window.__announceId);
+  if (a) { try { localStorage.setItem(ANNOUNCE_KEY_PREFIX + a.id, '1'); } catch (e) {} if (yes && a.onYes) a.onYes(); }
+  closeModal(); _announceOpen = false;
+  if (yes) showToast(uiLang === 'he' ? 'הופעל ✓' : 'Turned on ✓');
+}
 let onboardingActive = false;
 let onboardingStepIndex = 0;
 
