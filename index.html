@@ -1122,6 +1122,7 @@ try {
     if (['guitar', 'ukulele', 'piano'].includes(v.instrument)) displayPrefs.instrument = v.instrument;
     if (['light', 'dark', 'auto'].includes(v.theme)) displayPrefs.theme = v.theme;
     displayPrefs.showChords = v.showChords !== false;
+    if (['capo', 'none'].includes(v.capoMode)) displayPrefs.capoMode = v.capoMode;
   }
 } catch (e) {}
 // Dark mode: 'light' | 'dark' | 'auto' (follow the phone/computer setting).
@@ -1140,6 +1141,16 @@ function setThemePref(t) {
   saveDisplayPrefs_();
   applyTheme_();
   renderMenuDrawerSettings_();
+}
+// Songs written for a capo: show them as written, with the capo and its
+// easier chord shapes ('capo', the default), or in the original key with
+// no capo ('none') - Settings > Capo.
+function defaultCapoFor_(song) { return displayPrefs.capoMode === 'none' ? 0 : ((song && song.capo) || 0); }
+function setCapoMode_(m) {
+  displayPrefs.capoMode = m === 'none' ? 'none' : 'capo';
+  saveDisplayPrefs_();
+  playerState.songId = null; // the next song opened uses the new choice
+  renderSettings_();
 }
 function saveDisplayPrefs_() {
   try { localStorage.setItem(DISPLAY_PREFS_KEY, JSON.stringify(displayPrefs)); } catch (e) {}
@@ -5610,10 +5621,11 @@ function renderBulkPrintPreview_() {
   const pagesEl = document.getElementById('printPages');
   let html = '', count = 0, paper = null;
   list.forEach(song => {
-    const chartHtml = wrapChartForPrint(renderChart(song.chords_lyrics, 0));
+    const capoNow = defaultCapoFor_(song);
+    const chartHtml = wrapChartForPrint(renderChart(song.chords_lyrics, (song.capo || 0) - capoNow));
     const headerHtml = `<div class="print-header">
           <div class="print-title">${escapeHtml(song.title)}</div>
-          <div class="print-meta">${escapeHtml(fmtArtists_(song.artist))}${song.capo ? ` &middot; Capo ${song.capo}` : ''}</div>
+          <div class="print-meta">${escapeHtml(fmtArtists_(song.artist))}${capoNow ? ` &middot; Capo ${capoNow}` : ''}</div>
         </div>`;
     const songSt = Object.assign({}, st, { rtl: st.rtl && (containsHebrew(song.chords_lyrics) || containsHebrew(song.title_hebrew)) });
     const r = songSheets_(pagesEl, headerHtml, chartHtml, songSt, song.title || '');
@@ -5641,7 +5653,7 @@ function openPrintPreview(songId) {
     // title actually contains Hebrew/Yiddish text, rather than making
     // every print start from the same LTR default regardless of language.
     rtl: containsHebrew(song.chords_lyrics) || containsHebrew(song.title_hebrew),
-    capo: sameSong ? playerState.capo : (song.capo||0),
+    capo: sameSong ? playerState.capo : defaultCapoFor_(song),
     transpose: sameSong ? (playerState.transpose||0) : 0,
     paper: defaultPrintPaper_()
   };
@@ -7429,6 +7441,16 @@ function renderSettings_() {
       </div>
     </div>
     <div class="card">
+      <h3>${L('Capo', 'קאפו')}</h3>
+      <div class="settings-sub" style="margin:-4px 0 6px;">${L('Turn on to open every song in its original key, without a capo. When it’s off, songs open exactly as written (with the capo, if the song has one). You can still change the capo on any song under Advanced.', 'הפעילו כדי לפתוח כל שיר בסולם המקורי, בלי קאפו. כשזה כבוי, שירים נפתחים בדיוק כמו שהם כתובים (עם קאפו, אם יש לשיר). עדיין אפשר לשנות את הקאפו בכל שיר תחת "מתקדם".')}</div>
+      <div class="adv-row instr-row" style="border:none;">
+        <span class="adv-label">${L('Always show without capo', 'תמיד להציג בלי קאפו')}</span>
+        <span class="adv-controls instr-pills">
+          ${[['capo', L('Off', 'כבוי')], ['none', L('On', 'מופעל')]].map(([k, lab]) => `<button type="button" class="chip${(displayPrefs.capoMode || 'capo') === k ? ' active' : ''}" onclick="setCapoMode_('${k}')">${lab}</button>`).join('')}
+        </span>
+      </div>
+    </div>
+    <div class="card">
       <h3>${L('Screen', 'מסך')}</h3>
       <div class="settings-sub" style="margin:-4px 0 6px;">${L('Stop the screen from going dark while you play. (Uses a little more battery.)', 'למנוע מהמסך להיכבות בזמן שמנגנים. (צורך קצת יותר סוללה.)')}</div>
       <div class="adv-row instr-row" style="border:none;">
@@ -7619,7 +7641,7 @@ function renderDetail() {
   const contentReady = song.chords_lyrics !== undefined;
   if (!contentReady && !song._contentError) { loadSongContentFor(song.id); ensureChartWatchdog_(); }
   const isSameSongAsBefore = playerState.songId === song.id;
-  playerState.capo = isSameSongAsBefore ? playerState.capo : song.capo;
+  playerState.capo = isSameSongAsBefore ? playerState.capo : defaultCapoFor_(song);
   if (!isSameSongAsBefore) { const saved = effectiveMyCapos()[song.id]; playerState.myCapo = (saved === undefined || saved === null) ? null : Number(saved); }
   // Transpose belongs to this one song: a new song starts at its locked
   // transpose (if the user locked one) or 0 - never another song's.
