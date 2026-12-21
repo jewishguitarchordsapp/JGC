@@ -85,21 +85,41 @@
   .sf-grid input,.sf-grid select,.sf-note textarea{font-weight:400;font-size:14px;width:100%;max-width:100%;box-sizing:border-box;margin:0;}
   .sf-note textarea{min-height:56px;height:64px;font-family:inherit;}
   @media (max-width:560px){ .sf-grid{grid-template-columns:1fr 1fr;} .sf-grid label:last-child{grid-column:span 2;} }
+  .sf-hint{font-size:11px;font-weight:400;color:var(--muted);}
   .sf-sub{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px;}
   .sf-lines{max-height:42vh;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff);padding:4px;margin-bottom:8px;}
-  .sf-line{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:pre;overflow-x:auto;padding:4px 6px;border-radius:6px;cursor:pointer;min-height:22px;position:relative;}
+  .sf-line{font-family:"CustomCourier",'Courier New',monospace;font-size:13px;white-space:pre;overflow-x:auto;padding:4px 6px;border-radius:6px;cursor:pointer;min-height:22px;position:relative;}
   .sf-line:hover{background:rgba(74,155,155,.10);}
   .sf-line.red{color:var(--chord,#d64545);font-weight:700;}
+  .sf-undo.left{right:auto;left:6px;}
+  .sg-diff div{white-space:pre;overflow-x:auto;}
+  .sg-diff .rtl::before{content:'';}
   .sf-line.changed{background:#e6f6ec;}
   .sf-line.editing{display:flex;gap:6px;align-items:center;background:rgba(74,155,155,.10);cursor:default;}
-  .sf-input{flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;padding:5px 7px;}
+  .sf-input{flex:1;min-width:0;font-family:"CustomCourier",'Courier New',monospace;font-size:13px;padding:5px 7px;}
   .sf-undo{position:absolute;right:6px;top:3px;font-family:inherit;font-size:11px;font-weight:600;color:var(--teal-dark);text-decoration:underline;}
   /* Suggested edits (admin) */
-  .sg-card{margin-bottom:10px;}
-  .sg-meta{font-size:13px;margin-top:6px;}
+  .sg-card{margin-bottom:8px;padding-top:10px;padding-bottom:10px;}
+  .sg-head{display:flex;align-items:center;gap:8px;cursor:pointer;}
+  .sg-caret{color:var(--teal-dark);font-size:13px;transition:transform .15s;flex:none;}
+  .sg-card.open .sg-caret{transform:rotate(90deg);}
+  .sg-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sg-body{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+  .sg-card.open .sg-body{display:block;}
+  .sg-del{flex:none;background:none;border:none;color:var(--muted);padding:6px;border-radius:8px;cursor:pointer;line-height:0;}
+  .sg-del:hover{color:#c0392b;background:#fde8e8;}
+  .sg-meta{font-size:13px;margin-top:6px;display:flex;align-items:center;gap:6px;}
+  .sg-meta.pickable,.sg-lineno.pickable{cursor:pointer;}
+  label.sg-meta,label.sg-lineno{margin:0;font-weight:400;}
+  label.sg-meta{margin-top:6px;}
+  label.sg-lineno{display:block;}
+  .sg-pick{width:16px;height:16px;margin:0;accent-color:#2f9e66;flex:none;cursor:pointer;}
+  .sg-lineno.pickable{display:flex;align-items:center;gap:6px;padding:3px 8px !important;}
+  .sg-meta.unpicked>span,.sg-diff .unpicked:not(.sg-lineno){opacity:.35;}
+  .sg-lineno.unpicked{color:#aaa;}
   .sg-old{background:#fde8e8;color:#9b1c1c;border-radius:4px;padding:0 4px;text-decoration:line-through;}
   .sg-new{background:#e6f6ec;color:#14532d;border-radius:4px;padding:0 4px;}
-  .sg-diff{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;margin-top:6px;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .sg-diff{font-family:"CustomCourier",'Courier New',monospace;font-size:12.5px;margin-top:6px;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
   .sg-diff div{padding:1px 8px;white-space:pre-wrap;}
   .sg-diff .del{background:#fde8e8;color:#9b1c1c;} .sg-diff .del::before{content:'− ';}
   .sg-diff .add{background:#e6f6ec;color:#14532d;} .sg-diff .add::before{content:'+ ';}
@@ -3188,6 +3208,13 @@ async function supaApi(action, fields) {
     throwIfErr_(error);
     return { success: true, count: count || 0 };
   }
+  if (action === 'getAdminNewErrors') {
+    await supaRequireAdmin_();
+    const since = new Date(Number(fields.since) || Date.now()).toISOString();
+    const { count, error } = await getSupa_().from('errors').select('id', { count: 'exact', head: true }).gt('created_at', since);
+    throwIfErr_(error);
+    return { success: true, count: count || 0 };
+  }
   if (action === 'getUnreadMessagesInfo') {
     await supaRequireAdmin_();
     const { data, error } = await getSupa_().from('messages').select('user_id')
@@ -3220,6 +3247,13 @@ async function supaApi(action, fields) {
     await supaRequireAdmin_();
     const { count, error } = await getSupa_().from('song_suggestions').select('id', { count: 'exact', head: true }).eq('status', 'pending');
     return { success: true, count: error ? 0 : (count || 0) };
+  }
+  if (action === 'deleteSuggestion') {
+    await supaRequireAdmin_();
+    const { data, error } = await getSupa_().from('song_suggestions').delete().eq('id', fields.id).select('id');
+    throwIfErr_(error);
+    if (!data || !data.length) throw new Error('Couldn’t remove it - run add_song_suggestions.sql again in Supabase (it adds the Remove permission).');
+    return { success: true };
   }
   if (action === 'decideSuggestion') {
     await supaRequireAdmin_();
@@ -7555,6 +7589,7 @@ if (!badgeSeen.newSongsAt) { badgeSeen.newSongsAt = Date.now(); saveBadgeSeen_()
 let userBadgeData = null; // { requests, messages } for the signed-in (non-admin) user
 let adminBadge = { newReq: 0, unread: 0, pendingAccounts: 0, heavy: 0 }; // admin only: new song requests + unread conversations
 if (!badgeSeen.adminReqAt) { badgeSeen.adminReqAt = Date.now(); saveBadgeSeen_(); }
+if (!badgeSeen.adminErrAt) { badgeSeen.adminErrAt = Date.now(); saveBadgeSeen_(); }
 let userBadgeFetchedAt = 0;
 function refreshUserBadges_(force) {
   if (!ALERTS_ENABLED) { try { if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {}); } catch (e) {} return; }
@@ -7569,7 +7604,9 @@ function refreshUserBadges_(force) {
       api('getUsernameAccounts', {}).catch(() => null),
       api('getChartAlerts', {}).catch(() => null),
       api('getPendingSuggestionCount', {}).catch(() => null),
-    ]).then(([nr, ui, ua, ca, sc]) => {
+      api('getAdminNewErrors', { since: badgeSeen.adminErrAt }).catch(() => null),
+    ]).then(([nr, ui, ua, ca, sc, ne]) => {
+      if (ne) adminBadge.newErr = ne.count || 0;
       if (sc) adminBadge.sugg = sc.count || 0;
       if (ua && ua.accounts) { usernameAccounts = ua.accounts; adminBadge.pendingAccounts = ua.accounts.filter(a => a.pending).length; }
       if (ca && ca.alerts) { chartAlerts = ca.alerts; adminBadge.heavy = ca.alerts.filter(a => !a.seen).length; }
@@ -7595,7 +7632,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function badgeCounts_() {
   const c = { songs: 0, contact: 0, admin: 0 };
   if (!ALERTS_ENABLED || !currentUser || viewAsUser) return c;
-  if (currentUser.isAdmin) c.admin = (adminBadge.newReq || 0) + (adminBadge.pendingAccounts || 0) + (adminBadge.heavy || 0) + (adminBadge.sugg || 0) + (typeof unreadThreadCount === 'function' ? unreadThreadCount() : (adminBadge.unread || 0));
+  if (currentUser.isAdmin) c.admin = (adminBadge.newReq || 0) + (adminBadge.pendingAccounts || 0) + (adminBadge.heavy || 0) + (adminBadge.sugg || 0) + (adminBadge.newErr || 0) + (typeof unreadThreadCount === 'function' ? unreadThreadCount() : (adminBadge.unread || 0));
   if (alertPrefs.newSongs) c.songs = visibleSongs_().filter(s => { const t = Date.parse(s.date_added || s.created_at || ''); return t && t > badgeSeen.newSongsAt; }).length;
   if (userBadgeData) {
     if (alertPrefs.myRequests) c.contact += userBadgeData.requests.filter(r => r.status === 'added' && !badgeSeen.requestsAdded.includes(r.id)).length;
@@ -7620,6 +7657,10 @@ function updateBadges_() {
   // Admin: opening Song Requests clears the "new requests" count.
   if (view.name === 'admin' && typeof adminTab !== 'undefined' && adminTab === 'requests' && currentUser && currentUser.isAdmin && !viewAsUser) {
     if (adminBadge.newReq || Date.now() - badgeSeen.adminReqAt > 5000) { adminBadge.newReq = 0; badgeSeen.adminReqAt = Date.now(); saveBadgeSeen_(); }
+  }
+  // Admin: opening Errors & Suggested Edits clears the "new error reports" count.
+  if (view.name === 'admin' && typeof adminTab !== 'undefined' && adminTab === 'errors' && currentUser && currentUser.isAdmin && !viewAsUser) {
+    if (adminBadge.newErr || Date.now() - badgeSeen.adminErrAt > 5000) { adminBadge.newErr = 0; badgeSeen.adminErrAt = Date.now(); saveBadgeSeen_(); }
   }
   ['mainNav', 'bottomNav'].forEach(id => {
     const nav = document.getElementById(id); if (!nav) return;
@@ -10329,7 +10370,7 @@ function renderAdminSectionNav() {
   const unread = unreadThreadCount();
   try { updateBadges_(); } catch (e) {}
   nav.innerHTML = `
-      <button class="${adminSection==='communication'?'active':''}" onclick="goAdminSection('communication')">Communication${tabBadgeHtml(unread + (adminTab==='requests' ? 0 : adminBadge.newReq) + (adminBadge.sugg || 0))}</button>
+      <button class="${adminSection==='communication'?'active':''}" onclick="goAdminSection('communication')">Communication${tabBadgeHtml(unread + (adminTab==='requests' ? 0 : adminBadge.newReq) + (adminBadge.sugg || 0) + (adminTab==='errors' ? 0 : (adminBadge.newErr || 0)))}</button>
       <button class="${adminSection==='users'?'active':''}" onclick="goAdminSection('users')">Users${tabBadgeHtml(unread + (adminBadge.pendingAccounts || 0) + (adminBadge.heavy || 0))}</button>
       <button class="${adminSection==='stats'?'active':''}" onclick="goAdminSection('stats')">Stats</button>
       <button class="${adminSection==='backup'?'active':''}" onclick="goAdminSection('backup')">Backup</button>`;
@@ -10345,7 +10386,7 @@ function renderAdminNav() {
     nav.innerHTML = `
       <button class="${adminTab==='requests'?'active':''}" onclick="goAdminTab('requests')">Song Requests${adminTab==='requests' ? '' : tabBadgeHtml(adminBadge.newReq)}</button>
       <button class="${adminTab==='messages'?'active':''}" onclick="goAdminTab('messages')">Messages${tabBadgeHtml(unread)}</button>
-      <button class="${adminTab==='errors'?'active':''}" onclick="goAdminTab('errors')">Errors &amp; Suggested Edits${tabBadgeHtml(adminBadge.sugg || 0)}</button>`;
+      <button class="${adminTab==='errors'?'active':''}" onclick="goAdminTab('errors')">Errors &amp; Suggested Edits${tabBadgeHtml((adminBadge.sugg || 0) + (adminTab==='errors' ? 0 : (adminBadge.newErr || 0)))}</button>`;
   } else if (adminSection === 'users') {
     nav.innerHTML = `
       <button class="${adminTab==='users'?'active':''}" onclick="goAdminTab('users')">All Users</button>
@@ -10959,10 +11000,22 @@ function sfNorm_(t) { return String(t || '').replace(/\u00a0/g, ' ').replace(/\s
 function chartLinesForSuggest_(chart) {
   if (isHtmlChordFormat(chart)) {
     const box = document.createElement('div'); box.innerHTML = chart;
-    return Array.from(box.querySelectorAll('p')).map(p => ({ text: sfNorm_(p.textContent), red: /red/i.test(p.className || '') }));
+    const lines = Array.from(box.querySelectorAll('p')).map(p => ({ text: sfNorm_(p.textContent), red: /red/i.test(p.className || ''), ov: (p.getAttribute('data-align') || '').toLowerCase() }));
+    return sfAddDirections_(lines);
   }
-  return String(chart || '').split('\n').map(t => ({ text: sfNorm_(t), red: looksLikeChordLine(t) }));
+  return sfAddDirections_(String(chart || '').split('\n').map(t => ({ text: sfNorm_(t), red: looksLikeChordLine(t), ov: '' })));
 }
+// Same right/left rule as the song page (renderChordHtmlBody): Hebrew lines
+// are right-aligned, and a chord line follows the lyric line below it.
+function sfAddDirections_(lines) {
+  return lines.map((l, i) => {
+    let rtl = containsHebrew(l.text);
+    if (l.red && !rtl) for (let j = i + 1; j < lines.length; j++) { if (lines[j].text.trim() !== '') { rtl = containsHebrew(lines[j].text); break; } }
+    if (l.ov === 'left' || l.ov === 'right') rtl = l.ov === 'right';
+    return { text: l.text, red: l.red, rtl };
+  });
+}
+function sfLineStyle_(l) { return l.rtl ? (l.red ? 'direction:ltr;text-align:right;' : 'direction:rtl;text-align:right;') : 'direction:ltr;text-align:left;'; }
 function openSuggestFix_(songId) {
   if (!currentUser) { alert(uiLang === 'he' ? 'צריך להתחבר כדי להציע תיקון.' : 'Please sign in to suggest a fix.'); return; }
   const song = songs.find(s => s.id === songId); if (!song) return;
@@ -10980,16 +11033,16 @@ function renderSuggestFix_() {
   const lineHtml = (l, i) => {
     const edited = Object.prototype.hasOwnProperty.call(_sf.edits, i);
     const val = edited ? _sf.edits[i] : l.text;
-    if (_sf.editing === i) return `<div class="sf-line editing"><input class="sf-input" id="sfEditInput" dir="auto" value="${escapeHtml(val)}" oninput="_sf.edits[${i}]=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();sfDoneLine_();}"><button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="sfDoneLine_()">${T('Done', 'סיום')}</button></div>`;
+    if (_sf.editing === i) return `<div class="sf-line editing"><input class="sf-input" id="sfEditInput" style="${sfLineStyle_(l)}" value="${escapeHtml(val)}" oninput="_sf.edits[${i}]=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();sfDoneLine_();}"><button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="sfDoneLine_()">${T('Done', 'סיום')}</button></div>`;
     const changed = edited && _sf.edits[i] !== l.text;
-    return `<div class="sf-line${l.red ? ' red' : ''}${changed ? ' changed' : ''}" dir="auto" onclick="sfEditLine_(${i})">${escapeHtml(val) || '&nbsp;'}${changed ? `<span class="sf-undo" onclick="event.stopPropagation();sfUndoLine_(${i})">${T('undo', 'ביטול')}</span>` : ''}</div>`;
+    return `<div class="sf-line${l.red ? ' red' : ''}${changed ? ' changed' : ''}" style="${sfLineStyle_(l)}" onclick="sfEditLine_(${i})">${escapeHtml(val) || '&nbsp;'}${changed ? `<span class="sf-undo${l.rtl ? ' left' : ''}" onclick="event.stopPropagation();sfUndoLine_(${i})">${T('undo', 'ביטול')}</span>` : ''}</div>`;
   };
   openModal(`<div class="sf-form no-tr" dir="${he ? 'rtl' : 'ltr'}">
     <h2 style="margin:0 0 2px;">${T('Suggest a fix', 'הצעת תיקון')}</h2>
     <p class="muted" style="margin:0 0 8px;font-size:13px;">${T('Change anything that’s wrong. We’ll check it and update the song for everyone.', 'שנו את מה שלא נכון. נבדוק ונעדכן את השיר לכולם.')}</p>
     <div class="sf-grid">
       <label>${T('Song name', 'שם השיר')}<input type="text" dir="auto" value="${escapeHtml(_sf.title)}" oninput="_sf.title=this.value"></label>
-      <label>${T('Artist', 'אמן')}<input type="text" dir="auto" value="${escapeHtml(_sf.artist)}" oninput="_sf.artist=this.value"></label>
+      <label>${T('Artist', 'אמן')}<input type="text" dir="auto" value="${escapeHtml(_sf.artist)}" oninput="_sf.artist=this.value" placeholder="${T('e.g. Artist 1, Artist 2', 'למשל: אמן 1, אמן 2')}"><span class="sf-hint">${T('More than one? Separate with a comma', 'יותר מאחד? הפרידו בפסיק')}</span></label>
       <label>${T('Capo', 'קאפו')}<select onchange="_sf.capo=Number(this.value)">${Array.from({ length: 12 }, (_, n) => `<option value="${n}"${n === _sf.capo ? ' selected' : ''}>${n === 0 ? T('No capo', 'בלי קאפו') : n}</option>`).join('')}</select></label>
     </div>
     <div class="sf-sub">${T('Tap a line to fix it', 'הקישו על שורה כדי לתקן אותה')}</div>
@@ -11014,7 +11067,7 @@ async function sendSuggestFix_() {
   if (_sf.capo !== (Number(song.capo) || 0)) changes.capo = { old: Number(song.capo) || 0, new: _sf.capo };
   const lines = Object.keys(_sf.edits).map(Number).sort((a, b) => a - b)
     .filter(i => sfNorm_(_sf.edits[i]) !== _sf.lines[i].text)
-    .map(i => ({ i, old: _sf.lines[i].text, new: sfNorm_(_sf.edits[i]) }));
+    .map(i => ({ i, old: _sf.lines[i].text, new: sfNorm_(_sf.edits[i]), rtl: !!_sf.lines[i].rtl, red: !!_sf.lines[i].red }));
   if (lines.length) changes.lines = lines;
   const note = _sf.note.trim();
   if (!Object.keys(changes).length && !note) { st.textContent = he ? 'שנו משהו או כתבו הערה.' : 'Change something or write a note first.'; st.className = 'error'; return; }
@@ -11042,13 +11095,35 @@ function loadSuggestions_() {
     renderSuggestions_();
   }).catch(err => { const w = document.getElementById('suggestionsWrap'); if (w) w.innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`; });
 }
-function suggestionDiffHtml_(c) {
+// Each part of a waiting suggestion gets a tick box (all ticked to start),
+// so the admin can take some parts and leave others.
+function suggestionParts_(c) {
+  const parts = [];
+  ['title', 'artist', 'capo'].forEach(k => { if (c[k]) parts.push({ k, label: { title: 'Song name', artist: 'Artist', capo: 'Capo' }[k] }); });
+  (c.lines || []).forEach((l, n) => parts.push({ k: 'line:' + n, label: 'line ' + (l.i + 1) }));
+  return parts;
+}
+function suggestionDiffHtml_(c, x) {
+  const pick = x && x.status === 'pending';
+  const box = k => pick ? `<input type="checkbox" class="sg-pick" data-sg="${x.id}" data-k="${k}" checked onchange="sgPickChanged_(${x.id})" title="Use this change">` : '';
   const rows = [];
-  if (c.title) rows.push(`<div class="sg-meta"><b>Song name:</b> <span class="sg-old">${escapeHtml(c.title.old)}</span> → <span class="sg-new">${escapeHtml(c.title.new)}</span></div>`);
-  if (c.artist) rows.push(`<div class="sg-meta"><b>Artist:</b> <span class="sg-old">${escapeHtml(c.artist.old)}</span> → <span class="sg-new">${escapeHtml(c.artist.new)}</span></div>`);
-  if (c.capo) rows.push(`<div class="sg-meta"><b>Capo:</b> <span class="sg-old">${c.capo.old || 'none'}</span> → <span class="sg-new">${c.capo.new || 'none'}</span></div>`);
-  if (c.lines && c.lines.length) rows.push(`<div class="sg-diff">${c.lines.map(l => `<div class="sg-lineno">line ${l.i + 1}</div><div class="del" dir="auto">${escapeHtml(l.old) || '&nbsp;'}</div><div class="add" dir="auto">${escapeHtml(l.new) || '&nbsp;'}</div>`).join('')}</div>`);
+  const meta = (k, lab, o, n) => rows.push(`<label class="sg-meta${pick ? ' pickable' : ''}">${box(k)}<span><b>${lab}:</b> <span class="sg-old">${o}</span> → <span class="sg-new">${n}</span></span></label>`);
+  if (c.title) meta('title', 'Song name', escapeHtml(c.title.old), escapeHtml(c.title.new));
+  if (c.artist) meta('artist', 'Artist', escapeHtml(c.artist.old), escapeHtml(c.artist.new));
+  if (c.capo) meta('capo', 'Capo', c.capo.old || 'none', c.capo.new || 'none');
+  if (c.lines && c.lines.length) rows.push(`<div class="sg-diff">${c.lines.map((l, n) => `<label class="sg-lineno${pick ? ' pickable' : ''}">${box('line:' + n)}line ${l.i + 1}</label><div class="del${l.rtl ? ' rtl' : ''}" style="${l.rtl ? sfLineStyle_(l) : ''}">${escapeHtml(l.old) || '&nbsp;'}</div><div class="add${l.rtl ? ' rtl' : ''}" style="${l.rtl ? sfLineStyle_(l) : ''}">${escapeHtml(l.new) || '&nbsp;'}</div>`).join('')}</div>`);
   return rows.join('');
+}
+function sgPicked_(id) {
+  const all = Array.from(document.querySelectorAll(`.sg-pick[data-sg="${id}"]`));
+  return { all: all.length, keys: new Set(all.filter(b => b.checked).map(b => b.dataset.k)) };
+}
+function sgPickChanged_(id) {
+  const { all, keys } = sgPicked_(id);
+  document.querySelectorAll(`.sg-pick[data-sg="${id}"]`).forEach(b => { const row = b.closest('label'); if (!row) return; row.classList.toggle('unpicked', !b.checked);
+    if (row.classList.contains('sg-lineno')) { let el = row.nextElementSibling; for (let n = 0; n < 2 && el; n++, el = el.nextElementSibling) el.classList.toggle('unpicked', !b.checked); } });
+  const btn = document.getElementById('sgApprove' + id);
+  if (btn) { btn.disabled = keys.size === 0; btn.textContent = keys.size === all ? 'Approve' : `Approve ${keys.size} of ${all}`; }
 }
 function renderSuggestions_() {
   const w = document.getElementById('suggestionsWrap'); if (!w) return;
@@ -11063,23 +11138,53 @@ function renderSuggestions_() {
     ${shown.map(x => {
       const song = songs.find(s => s.id === x.song_id);
       const h = userHistory[x.user_id] || { n: 1, ok: 0 };
-      return `<div class="card sg-card">
+      const c = x.changes || {};
+      const what = [c.title ? 'Song name' : '', c.artist ? 'Artist' : '', c.capo ? 'Capo' : '', (c.lines || []).length ? `${c.lines.length} line${c.lines.length > 1 ? 's' : ''}` : '', x.note ? 'note' : ''].filter(Boolean).join(', ');
+      return `<div class="card sg-card${suggestionsOpen.has(x.id) ? ' open' : ''}" id="sgCard${x.id}">
+        <div class="sg-head" onclick="toggleSuggestion_(${x.id})">
+          <span class="sg-caret">▸</span>
+          <div style="flex:1;min-width:0;">
+            <div dir="auto" class="sg-title"><b>${escapeHtml(song ? song.title : 'Deleted song')}</b>${song ? ` · <span class="muted">${escapeHtml(fmtArtists_(song.artist))}</span>` : ''}</div>
+            <div class="muted" style="font-size:12px;">${escapeHtml(x.name || x.email || '')} · ${new Date(x.created_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · <span class="sg-what">${escapeHtml(what || 'no changes')}</span></div>
+          </div>
+          <button class="sg-del" title="Remove this suggestion" aria-label="Remove this suggestion" onclick="event.stopPropagation();deleteSuggestion_(${x.id})"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
+        </div>
+        <div class="sg-body">
         <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div dir="auto"><b>${escapeHtml(song ? song.title : 'Deleted song')}</b>${song ? ` · <span class="muted">${escapeHtml(fmtArtists_(song.artist))}</span>` : ''}</div>
+          <div class="muted" style="font-size:12px;">${h.n > 1 ? `${h.n} suggestions from them (${h.ok} approved)` : 'First suggestion from them'}</div>
           ${song ? `<span class="adv-link" onclick="goTo('detail',{id:'${song.id}'})">Open song</span>` : ''}
         </div>
-        <div class="muted" style="font-size:12px;">${escapeHtml(x.name || x.email || '')} · ${new Date(x.created_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${h.n > 1 ? ` · ${h.n} suggestions from them (${h.ok} approved)` : ''}</div>
-        ${suggestionDiffHtml_(x.changes || {})}
+        ${suggestionDiffHtml_(c, x)}
         ${x.note ? `<div class="sg-note" dir="auto">“${escapeHtml(x.note)}”</div>` : ''}
         ${x.status === 'pending' ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          <button class="btn" style="background:#2f9e66;" onclick="approveSuggestion_(${x.id})">Approve</button>
+          <button class="btn" id="sgApprove${x.id}" style="background:#2f9e66;" onclick="approveSuggestion_(${x.id})">Approve</button>
           <button class="btn secondary" onclick="goTo('edit',{id:'${x.song_id}'})" ${song ? '' : 'disabled'}>Edit song myself</button>
           <button class="btn secondary" style="color:#c0392b;border-color:#c0392b;" onclick="rejectSuggestion_(${x.id})">Reject</button>
           <button class="btn secondary" onclick="markSuggestionDone_(${x.id})" title="I fixed it myself">Mark done</button>
         </div>` : `<div class="muted" style="font-size:12px;margin-top:6px;">${x.status === 'approved' ? '✓ Approved' : '✕ Rejected'}${x.decided_at ? ' · ' + new Date(x.decided_at).toLocaleDateString() : ''}${x.admin_note ? ` · “${escapeHtml(x.admin_note)}”` : ''}</div>`}
+        </div>
       </div>`;
     }).join('') || `<div class="muted" style="font-size:13px;">${suggestionsFilter === 'pending' ? 'No suggestions waiting.' : 'None yet.'}</div>`}
     ${list.length > shown.length ? `<button class="btn secondary" onclick="suggestionsShowAll=true;renderSuggestions_()">Show all ${list.length}</button>` : ''}`;
+}
+// Open/close one suggestion without re-drawing the list (keeps tick boxes as they are).
+const suggestionsOpen = new Set();
+function toggleSuggestion_(id) {
+  const card = document.getElementById('sgCard' + id); if (!card) return;
+  const open = !card.classList.contains('open');
+  card.classList.toggle('open', open);
+  if (open) suggestionsOpen.add(id); else suggestionsOpen.delete(id);
+}
+async function deleteSuggestion_(id) {
+  const x = (suggestionsCache || []).find(s => s.id === id); if (!x) return;
+  const song = songs.find(s => s.id === x.song_id);
+  if (!confirm(`Remove this suggestion from ${x.name || x.email || 'this user'}${song ? ` for "${song.title}"` : ''}? This can't be undone. (The song itself isn't changed.)`)) return;
+  try {
+    await api('deleteSuggestion', { id });
+    suggestionsCache = suggestionsCache.filter(s => s.id !== id); suggestionsOpen.delete(id);
+    if (x.status === 'pending') { adminBadge.sugg = Math.max(0, (adminBadge.sugg || 0) - 1); updateBadges_(); try { renderAdminSectionNav(); renderAdminNav(); } catch (e) {} }
+    renderSuggestions_(); showToast('Suggestion removed.');
+  } catch (err) { alert(err.message); }
 }
 // Puts the suggested line changes into the chart. Each change is matched by
 // its line number, or (if lines moved since) by its exact old text.
@@ -11110,7 +11215,23 @@ function applySuggestedLines_(chart, changes) {
 async function approveSuggestion_(id) {
   const x = (suggestionsCache || []).find(s => s.id === id); if (!x) return;
   const song = songs.find(s => s.id === x.song_id); if (!song) { alert('That song no longer exists.'); return; }
-  const c = x.changes || {};
+  const c0 = x.changes || {};
+  // Only the parts that are still ticked (all of them if there are no boxes).
+  const parts = suggestionParts_(c0);
+  const picked = sgPicked_(id);
+  const keep = picked.all ? picked.keys : new Set(parts.map(p => p.k));
+  if (!keep.size) { alert('Tick at least one change to approve, or use Reject.'); return; }
+  const c = {};
+  ['title', 'artist', 'capo'].forEach(k => { if (c0[k] && keep.has(k)) c[k] = c0[k]; });
+  c.lines = (c0.lines || []).filter((l, n) => keep.has('line:' + n));
+  const partial = keep.size < parts.length;
+  let partNote = '';
+  if (partial) {
+    const skipped = parts.filter(p => !keep.has(p.k)).map(p => p.label).join(', ');
+    const m = await customPromptAsync(`Not using: ${skipped}. Message to ${x.name || x.email || 'them'} about why (optional)`, '', { title: `Approve ${keep.size} of ${parts.length} changes`, submitLabel: 'Approve' });
+    if (m === null || m === undefined || m === false) return;
+    partNote = String(m).trim();
+  }
   try {
     const content = await api('songContent', { id: song.id });
     let chart = content.chords_lyrics || '';
@@ -11128,9 +11249,13 @@ async function approveSuggestion_(id) {
     await api('updateSong', { song: updated });
     Object.assign(song, { updated_at: new Date().toISOString(), title: updated.title, artist: updated.artist, capo: updated.capo, chords_lyrics: chart, lyrics_only: updated.lyrics_only, chords_used: chordsUsedIn(chart, 0) });
     songContentById[song.id] = { chords_lyrics: chart, lyrics_only: updated.lyrics_only };
-    await api('decideSuggestion', { id, status: 'approved' });
-    if (x.email) api('sendMessage', { text: `Thank you! Your suggested fix to "${updated.title}" was approved and is now in the app. 🙏`, target_email: x.email, target_name: x.name || x.email }).catch(() => {});
-    showToast('Approved and applied ✓');
+    const skippedLabels = parts.filter(p => !keep.has(p.k)).map(p => p.label);
+    await api('decideSuggestion', { id, status: 'approved', admin_note: partial ? `Partly approved - not used: ${skippedLabels.join(', ')}${partNote ? '. ' + partNote : ''}` : '' });
+    const thanks = partial
+      ? `Thank you! Part of your suggested fix to "${updated.title}" is now in the app. 🙏${partNote ? '\n' + partNote : ''}`
+      : `Thank you! Your suggested fix to "${updated.title}" was approved and is now in the app. 🙏`;
+    if (x.email) api('sendMessage', { text: thanks, target_email: x.email, target_name: x.name || x.email }).catch(() => {});
+    showToast(partial ? 'Selected changes applied ✓' : 'Approved and applied ✓');
     loadSuggestions_();
   } catch (err) { alert(err.message); }
 }
