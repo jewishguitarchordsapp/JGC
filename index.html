@@ -87,17 +87,22 @@
   @media (max-width:560px){ .sf-grid{grid-template-columns:1fr 1fr;} .sf-grid label:last-child{grid-column:span 2;} }
   .sf-hint{font-size:11px;font-weight:400;color:var(--muted);}
   .sf-sub{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px;}
-  .sf-lines{max-height:42vh;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff);padding:4px;margin-bottom:8px;}
-  .sf-line{font-family:"CustomCourier",'Courier New',monospace;font-size:13px;white-space:pre;overflow-x:auto;padding:4px 6px;border-radius:6px;cursor:pointer;min-height:22px;position:relative;}
+  .sf-lines{max-height:42vh;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff);padding:4px 0;margin-bottom:8px;}
+  .sf-inner{display:inline-block;min-width:100%;box-sizing:border-box;padding:0 6px 0 0;vertical-align:top;}
+  .sf-row{display:flex;align-items:stretch;}
+  .sf-gut{flex:none;width:22px;display:flex;align-items:center;justify-content:center;}
+  .sf-undo-ic{cursor:pointer;color:var(--teal-dark);font-size:15px;font-weight:700;line-height:1;padding:2px;}
+  .sf-line,.sf-input{flex:1;min-width:0;box-sizing:border-box;font-family:"CustomCourier",'Courier New',monospace;font-size:13px;line-height:20px;white-space:pre;padding:2px 6px;border-radius:6px;margin:0;}
+  .sf-line{cursor:pointer;min-height:24px;}
   .sf-line:hover{background:rgba(74,155,155,.10);}
-  .sf-line.red{color:var(--chord,#d64545);font-weight:700;}
-  .sf-undo.left{right:auto;left:6px;}
+  .sf-line.red,.sf-input.red{color:var(--chord,#d64545);font-weight:700;}
+  .sf-line.changed{background:#e6f6ec;}
+  .sf-input{height:24px;border:none;outline:none;background:#fff;box-shadow:inset 0 0 0 2px var(--teal);width:100%;}
+  .sf-actions{position:sticky;left:0;display:flex;gap:10px;align-items:center;padding:4px 0 6px 28px;width:max-content;}
+  .sf-actions .btn{padding:4px 12px;font-size:12px;}
+  .sf-undo{cursor:pointer;font-size:12px;font-weight:600;color:var(--teal-dark);text-decoration:underline;}
   .sg-diff div{white-space:pre;overflow-x:auto;}
   .sg-diff .rtl::before{content:'';}
-  .sf-line.changed{background:#e6f6ec;}
-  .sf-line.editing{display:flex;gap:6px;align-items:center;background:rgba(74,155,155,.10);cursor:default;}
-  .sf-input{flex:1;min-width:0;font-family:"CustomCourier",'Courier New',monospace;font-size:13px;padding:5px 7px;}
-  .sf-undo{position:absolute;right:6px;top:3px;font-family:inherit;font-size:11px;font-weight:600;color:var(--teal-dark);text-decoration:underline;}
   /* Suggested edits (admin) */
   .sg-card{margin-bottom:8px;padding-top:10px;padding-bottom:10px;}
   .sg-head{display:flex;align-items:center;gap:8px;cursor:pointer;}
@@ -10996,7 +11001,10 @@ function errorsFilteredSorted_() {
    rejects it under Communication > Errors & Suggested Edits.
    ============================================================ */
 let _sf = null; // the open "Suggest a fix" form
-function sfNorm_(t) { return String(t || '').replace(/\u00a0/g, ' ').replace(/\s+$/, ''); }
+// Keeps every space - on Hebrew songs the spaces at the end of a chord line
+// are what place the chords over the right words (see renderFixedChordRow_).
+function sfNorm_(t) { return String(t || '').replace(/\u00a0/g, ' ').replace(/\r/g, ''); }
+function sfSame_(a, b) { return sfNorm_(a).replace(/\s+$/, '') === sfNorm_(b).replace(/\s+$/, ''); }
 function chartLinesForSuggest_(chart) {
   if (isHtmlChordFormat(chart)) {
     const box = document.createElement('div'); box.innerHTML = chart;
@@ -11029,13 +11037,24 @@ function renderSuggestFix_() {
   const song = songs.find(s => s.id === _sf.songId); if (!song) return;
   const he = uiLang === 'he';
   const T = (en, h) => he ? h : en;
-  const keepScroll = (document.querySelector('.sf-lines') || {}).scrollTop || 0;
+  const lsOld = document.querySelector('.sf-lines');
+  const keepScroll = lsOld ? lsOld.scrollTop : 0, keepLeft = lsOld ? lsOld.scrollLeft : null;
+  const songRtl = _sf.lines.filter(l => l.rtl).length > _sf.lines.length / 2;
   const lineHtml = (l, i) => {
     const edited = Object.prototype.hasOwnProperty.call(_sf.edits, i);
     const val = edited ? _sf.edits[i] : l.text;
-    if (_sf.editing === i) return `<div class="sf-line editing"><input class="sf-input" id="sfEditInput" style="${sfLineStyle_(l)}" value="${escapeHtml(val)}" oninput="_sf.edits[${i}]=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();sfDoneLine_();}"><button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="sfDoneLine_()">${T('Done', 'סיום')}</button></div>`;
     const changed = edited && _sf.edits[i] !== l.text;
-    return `<div class="sf-line${l.red ? ' red' : ''}${changed ? ' changed' : ''}" style="${sfLineStyle_(l)}" onclick="sfEditLine_(${i})">${escapeHtml(val) || '&nbsp;'}${changed ? `<span class="sf-undo${l.rtl ? ' left' : ''}" onclick="event.stopPropagation();sfUndoLine_(${i})">${T('undo', 'ביטול')}</span>` : ''}</div>`;
+    // The box being edited is exactly the same size, font and position as
+    // the line itself, so the chords stay over the same words; Done/Undo sit
+    // on their own row underneath instead of taking space beside it.
+    // Done/Undo go on the side away from this line's partner (above a chord
+    // line, below a lyric line) so the chords and their words stay together.
+    if (_sf.editing === i) {
+      const row = `<div class="sf-row"><span class="sf-gut"></span><input class="sf-input${l.red ? ' red' : ''}" id="sfEditInput" style="${sfLineStyle_(l)}" value="${escapeHtml(val)}" spellcheck="false" autocomplete="off" autocapitalize="off" oninput="_sf.edits[${i}]=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();sfDoneLine_();}"></div>`;
+      const act = `<div class="sf-actions"><button type="button" class="btn" onclick="sfDoneLine_()">${T('Done', 'סיום')}</button>${changed ? `<span class="sf-undo" onclick="sfUndoLine_(${i})">${T('Undo', 'ביטול')}</span>` : ''}</div>`;
+      return l.red ? act + row : row + act;
+    }
+    return `<div class="sf-row"><span class="sf-gut">${changed ? `<span class="sf-undo-ic" title="${T('Undo', 'ביטול')}" onclick="sfUndoLine_(${i})">↺</span>` : ''}</span><div class="sf-line${l.red ? ' red' : ''}${changed ? ' changed' : ''}" style="${sfLineStyle_(l)}" onclick="sfEditLine_(${i})">${escapeHtml(val) || '&nbsp;'}</div></div>`;
   };
   openModal(`<div class="sf-form no-tr" dir="${he ? 'rtl' : 'ltr'}">
     <h2 style="margin:0 0 2px;">${T('Suggest a fix', 'הצעת תיקון')}</h2>
@@ -11046,16 +11065,17 @@ function renderSuggestFix_() {
       <label>${T('Capo', 'קאפו')}<select onchange="_sf.capo=Number(this.value)">${Array.from({ length: 12 }, (_, n) => `<option value="${n}"${n === _sf.capo ? ' selected' : ''}>${n === 0 ? T('No capo', 'בלי קאפו') : n}</option>`).join('')}</select></label>
     </div>
     <div class="sf-sub">${T('Tap a line to fix it', 'הקישו על שורה כדי לתקן אותה')}</div>
-    <div class="sf-lines">${_sf.lines.map(lineHtml).join('')}</div>
+    <div class="sf-lines" dir="ltr"><div class="sf-inner">${_sf.lines.map(lineHtml).join('')}</div></div>
     <label class="sf-note">${T('Anything else? (optional)', 'משהו נוסף? (לא חובה)')}<textarea rows="2" dir="auto" oninput="_sf.note=this.value" placeholder="${T('e.g. the chorus repeats twice', 'למשל: הפזמון חוזר פעמיים')}">${escapeHtml(_sf.note)}</textarea></label>
     <div class="modal-actions"><span id="sfStatus" class="status"></span><button class="btn secondary" onclick="_sf=null;closeModal()">${T('Cancel', 'ביטול')}</button><button class="btn" id="sfSend" onclick="sendSuggestFix_()">${T('Send', 'שליחה')}</button></div>
   </div>`);
-  const ls = document.querySelector('.sf-lines'); if (ls) ls.scrollTop = keepScroll;
+  const ls = document.querySelector('.sf-lines');
+  if (ls) { ls.scrollTop = keepScroll; ls.scrollLeft = keepLeft !== null ? keepLeft : (songRtl ? ls.scrollWidth : 0); }
   const inp = document.getElementById('sfEditInput'); if (inp) { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }
 }
 function sfEditLine_(i) { _sf.editing = i; renderSuggestFix_(); }
-function sfDoneLine_() { if (_sf.edits[_sf.editing] === _sf.lines[_sf.editing].text) delete _sf.edits[_sf.editing]; _sf.editing = null; renderSuggestFix_(); }
-function sfUndoLine_(i) { delete _sf.edits[i]; renderSuggestFix_(); }
+function sfDoneLine_() { if (_sf.editing === null) return; if (_sf.edits[_sf.editing] === _sf.lines[_sf.editing].text) delete _sf.edits[_sf.editing]; _sf.editing = null; renderSuggestFix_(); }
+function sfUndoLine_(i) { delete _sf.edits[i]; if (_sf.editing === i) _sf.editing = null; renderSuggestFix_(); }
 async function sendSuggestFix_() {
   if (!_sf) return;
   const song = songs.find(s => s.id === _sf.songId); if (!song) return;
@@ -11194,7 +11214,7 @@ function applySuggestedLines_(chart, changes) {
     const box = document.createElement('div'); box.innerHTML = chart;
     const ps = Array.from(box.querySelectorAll('p'));
     for (const c of changes) {
-      let idx = (ps[c.i] && sfNorm_(ps[c.i].textContent) === c.old && !used.has(c.i)) ? c.i : ps.findIndex((p, k) => !used.has(k) && sfNorm_(p.textContent) === c.old);
+      let idx = (ps[c.i] && sfSame_(ps[c.i].textContent, c.old) && !used.has(c.i)) ? c.i : ps.findIndex((p, k) => !used.has(k) && sfSame_(p.textContent, c.old));
       if (idx < 0) return { ok: false };
       used.add(idx);
       const p = ps[idx], nw = c.new;
@@ -11206,7 +11226,7 @@ function applySuggestedLines_(chart, changes) {
   }
   const lines = String(chart || '').split('\n');
   for (const c of changes) {
-    let idx = (lines[c.i] !== undefined && sfNorm_(lines[c.i]) === c.old && !used.has(c.i)) ? c.i : lines.findIndex((t, k) => !used.has(k) && sfNorm_(t) === c.old);
+    let idx = (lines[c.i] !== undefined && sfSame_(lines[c.i], c.old) && !used.has(c.i)) ? c.i : lines.findIndex((t, k) => !used.has(k) && sfSame_(t, c.old));
     if (idx < 0) return { ok: false };
     used.add(idx); lines[idx] = c.new;
   }
