@@ -85,6 +85,16 @@
   .sf-grid input,.sf-grid select,.sf-note textarea{font-weight:400;font-size:14px;width:100%;max-width:100%;box-sizing:border-box;margin:0;}
   .sf-note textarea{min-height:56px;height:64px;font-family:inherit;}
   @media (max-width:560px){ .sf-grid{grid-template-columns:1fr 1fr;} .sf-grid label:last-child{grid-column:span 2;} }
+  .sf-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .sf-tag{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer;font-family:inherit;line-height:1.3;}
+  .sf-tag b{font-size:10.5px;opacity:.7;}
+  .sf-tag.on{background:rgba(74,155,155,.12);border-color:var(--teal);color:var(--teal-dark);}
+  .sf-tag.rm{background:#fde8e8;border-color:#e3a3a3;color:#9b1c1c;text-decoration:line-through;}
+  .sf-tag.add,.sf-tag.new{background:#e6f6ec;border-color:#8cc9a3;color:#14532d;}
+  .sf-tag.plus{border-style:dashed;color:var(--teal-dark);font-weight:600;}
+  .sf-picker{margin-top:8px;border:1px solid var(--border);border-radius:10px;padding:8px;background:rgba(127,127,127,.04);}
+  .sf-picker input{width:100%;box-sizing:border-box;margin:0 0 8px;}
+  .sf-tag-list{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto;}
   .sf-hint{font-size:11px;font-weight:400;color:var(--muted);}
   .sf-sub{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px;}
   .sf-lines{max-height:42vh;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff);padding:4px 0;margin-bottom:8px;}
@@ -129,6 +139,20 @@
   .sg-diff .del{background:#fde8e8;color:#9b1c1c;} .sg-diff .del::before{content:'− ';}
   .sg-diff .add{background:#e6f6ec;color:#14532d;} .sg-diff .add::before{content:'+ ';}
   .sg-lineno{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:10.5px;color:var(--muted);background:#f6f7f8;}
+  .sg-newtag{font-size:10.5px;font-weight:700;color:#8a5a00;background:#fff3d6;border-radius:4px;padding:0 4px;}
+  .sg-song{margin-top:8px;}
+  .sg-song-box{max-height:55vh;overflow:auto;border:1px solid var(--border);border-radius:8px;background:#fff;padding:4px 0;}
+  .sg-song-inner{display:inline-block;min-width:100%;box-sizing:border-box;vertical-align:top;}
+  .sg-ln{font-family:"CustomCourier",'Courier New',monospace;font-size:12.5px;line-height:19px;white-space:pre;padding:0 8px;min-height:19px;}
+  .sg-ln.red{color:var(--chord,#d64545);font-weight:700;}
+  .sg-chg{border-left:3px solid #2f9e66;margin:2px 0;}
+  .sg-ln{padding-left:30px !important;}
+  .sg-chg{position:relative;}
+  label.sg-chk{position:absolute;left:5px;top:50%;transform:translateY(-50%);margin:0;padding:0 !important;background:none;display:flex;}
+  .sg-ln.del{background:#fde8e8;color:#9b1c1c;text-decoration:line-through;text-decoration-color:rgba(155,28,28,.5);}
+  .sg-ln.add{background:#e6f6ec;color:#14532d;}
+  .sg-chg .unpicked.add{opacity:.35;}
+  .sg-chg .unpicked.del{text-decoration:none;opacity:.9;}
   .sg-note{background:rgba(127,127,127,.08);border-radius:8px;padding:6px 8px;margin-top:6px;font-size:13px;}
   /* Page navigation: one small rounded bar */
   .pager{display:flex;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:100%;margin:18px auto;padding:4px;background:var(--card,#fff);border:1px solid var(--border);border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
@@ -11029,6 +11053,7 @@ function openSuggestFix_(songId) {
   const song = songs.find(s => s.id === songId); if (!song) return;
   if (song.chords_lyrics === undefined) { alert(uiLang === 'he' ? 'השיר עדיין נטען - נסו שוב בעוד רגע.' : 'The song is still loading - try again in a moment.'); return; }
   _sf = { songId, lines: chartLinesForSuggest_(song.chords_lyrics), edits: {}, editing: null,
+          tags: splitCategories(song.categories).tags, tagAdd: [], tagRm: [], tagPicker: false, tagQuery: '',
           title: song.title || '', artist: song.artist || '', capo: Number(song.capo) || 0, note: '' };
   renderSuggestFix_();
 }
@@ -11064,6 +11089,8 @@ function renderSuggestFix_() {
       <label>${T('Artist', 'אמן')}<input type="text" dir="auto" value="${escapeHtml(_sf.artist)}" oninput="_sf.artist=this.value" placeholder="${T('e.g. Artist 1, Artist 2', 'למשל: אמן 1, אמן 2')}"><span class="sf-hint">${T('More than one? Separate with a comma', 'יותר מאחד? הפרידו בפסיק')}</span></label>
       <label>${T('Capo', 'קאפו')}<select onchange="_sf.capo=Number(this.value)">${Array.from({ length: 12 }, (_, n) => `<option value="${n}"${n === _sf.capo ? ' selected' : ''}>${n === 0 ? T('No capo', 'בלי קאפו') : n}</option>`).join('')}</select></label>
     </div>
+    <div class="sf-sub">${T('Tags', 'תגיות')}</div>
+    <div id="sfTagsHost">${sfTagsHtml_()}</div>
     <div class="sf-sub">${T('Tap a line to fix it', 'הקישו על שורה כדי לתקן אותה')}</div>
     <div class="sf-lines" dir="ltr"><div class="sf-inner">${_sf.lines.map(lineHtml).join('')}</div></div>
     <label class="sf-note">${T('Anything else? (optional)', 'משהו נוסף? (לא חובה)')}<textarea rows="2" dir="auto" oninput="_sf.note=this.value" placeholder="${T('e.g. the chorus repeats twice', 'למשל: הפזמון חוזר פעמיים')}">${escapeHtml(_sf.note)}</textarea></label>
@@ -11072,6 +11099,51 @@ function renderSuggestFix_() {
   const ls = document.querySelector('.sf-lines');
   if (ls) { ls.scrollTop = keepScroll; ls.scrollLeft = keepLeft !== null ? keepLeft : (songRtl ? ls.scrollWidth : 0); }
   const inp = document.getElementById('sfEditInput'); if (inp) { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }
+}
+// ---- Tags: tap a tag to remove it (tap again to keep it), "+ Add tag" to
+// pick from the tags other songs use, or type a new one.
+function sfAllTags_() {
+  const counts = {}; songs.forEach(sg => splitCategories(sg.categories).tags.forEach(t => counts[t] = (counts[t] || 0) + 1));
+  return Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+}
+function sfTagsHtml_() {
+  const he = uiLang === 'he', T = (en, h) => he ? h : en;
+  const js = t => escapeHtml(JSON.stringify(t));
+  const chips = _sf.tags.map(t => _sf.tagRm.includes(t)
+      ? `<span class="sf-tag rm" title="${T('Will be removed - tap to keep', 'יוסר - הקישו כדי להשאיר')}" onclick="sfTagToggle_(${js(t)})">${escapeHtml(t)} <b>↺</b></span>`
+      : `<span class="sf-tag on" title="${T('Tap to remove', 'הקישו כדי להסיר')}" onclick="sfTagToggle_(${js(t)})">${escapeHtml(t)} <b>✕</b></span>`)
+    .concat(_sf.tagAdd.map(t => `<span class="sf-tag add" onclick="sfTagToggle_(${js(t)})">+ ${escapeHtml(t)} <b>✕</b></span>`)).join('');
+  return `<div class="sf-tags">${chips || `<span class="muted" style="font-size:12px;">${T('No tags yet', 'אין תגיות עדיין')}</span>`}
+      <button type="button" class="sf-tag plus" onclick="sfTagPicker_()">${_sf.tagPicker ? T('Close', 'סגירה') : T('+ Add tag', '+ הוספת תגית')}</button></div>
+    ${_sf.tagPicker ? `<div class="sf-picker"><input type="text" id="sfTagQuery" dir="auto" placeholder="${T('Search tags or type a new one', 'חפשו תגית או כתבו חדשה')}" value="${escapeHtml(_sf.tagQuery)}" oninput="_sf.tagQuery=this.value;sfTagList_()" onkeydown="if(event.key==='Enter'){event.preventDefault();sfTagAddTyped_();}"><div id="sfTagList" class="sf-tag-list">${sfTagListHtml_()}</div></div>` : ''}`;
+}
+function sfTagListHtml_() {
+  const he = uiLang === 'he', T = (en, h) => he ? h : en;
+  const q = _sf.tagQuery.trim().toLowerCase();
+  const taken = new Set(_sf.tags.concat(_sf.tagAdd));
+  const all = sfAllTags_();
+  const avail = all.filter(t => !taken.has(t) && (!q || t.toLowerCase().includes(q)));
+  const exact = all.some(t => t.toLowerCase() === q) || _sf.tags.concat(_sf.tagAdd).some(t => t.toLowerCase() === q);
+  return (q && !exact ? `<span class="sf-tag new" onclick="sfTagAddTyped_()">+ ${T('Add new tag', 'תגית חדשה')}: “${escapeHtml(_sf.tagQuery.trim())}”</span>` : '')
+    + avail.slice(0, 60).map(t => `<span class="sf-tag" onclick="sfTagToggle_(${escapeHtml(JSON.stringify(t))})">${escapeHtml(t)}</span>`).join('')
+    + (!avail.length && !q ? `<span class="muted" style="font-size:12px;">${T('No other tags yet', 'אין תגיות נוספות')}</span>` : '');
+}
+function sfTagsRefresh_() { const h = document.getElementById('sfTagsHost'); if (h) h.innerHTML = sfTagsHtml_(); const q = document.getElementById('sfTagQuery'); if (q && _sf.tagPicker) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (e) {} } }
+function sfTagList_() { const l = document.getElementById('sfTagList'); if (l) l.innerHTML = sfTagListHtml_(); }
+function sfTagPicker_() { _sf.tagPicker = !_sf.tagPicker; _sf.tagQuery = ''; sfTagsRefresh_(); }
+function sfTagToggle_(t) {
+  if (_sf.tags.includes(t)) { _sf.tagRm = _sf.tagRm.includes(t) ? _sf.tagRm.filter(x => x !== t) : _sf.tagRm.concat(t); }
+  else if (_sf.tagAdd.includes(t)) _sf.tagAdd = _sf.tagAdd.filter(x => x !== t);
+  else { _sf.tagAdd = _sf.tagAdd.concat(t); _sf.tagQuery = ''; }
+  sfTagsRefresh_();
+}
+function sfTagAddTyped_() {
+  const raw = _sf.tagQuery.trim().replace(/\s+/g, ' ').slice(0, 40); if (!raw) return;
+  const match = sfAllTags_().find(t => t.toLowerCase() === raw.toLowerCase()) || raw; // reuse the existing spelling
+  if (LANGUAGE_VALUES.includes(match)) { _sf.tagQuery = ''; sfTagsRefresh_(); return; }
+  if (_sf.tags.includes(match)) { _sf.tagRm = _sf.tagRm.filter(x => x !== match); }
+  else if (!_sf.tagAdd.includes(match)) _sf.tagAdd = _sf.tagAdd.concat(match);
+  _sf.tagQuery = ''; sfTagsRefresh_();
 }
 function sfEditLine_(i) { _sf.editing = i; renderSuggestFix_(); }
 function sfDoneLine_() { if (_sf.editing === null) return; if (_sf.edits[_sf.editing] === _sf.lines[_sf.editing].text) delete _sf.edits[_sf.editing]; _sf.editing = null; renderSuggestFix_(); }
@@ -11089,6 +11161,7 @@ async function sendSuggestFix_() {
     .filter(i => sfNorm_(_sf.edits[i]) !== _sf.lines[i].text)
     .map(i => ({ i, old: _sf.lines[i].text, new: sfNorm_(_sf.edits[i]), rtl: !!_sf.lines[i].rtl, red: !!_sf.lines[i].red }));
   if (lines.length) changes.lines = lines;
+  if (_sf.tagAdd.length || _sf.tagRm.length) changes.tags = { add: _sf.tagAdd.slice(0, 15), remove: _sf.tagRm.slice(0, 15) };
   const note = _sf.note.trim();
   if (!Object.keys(changes).length && !note) { st.textContent = he ? 'שנו משהו או כתבו הערה.' : 'Change something or write a note first.'; st.className = 'error'; return; }
   const btn = document.getElementById('sfSend'); if (btn) btn.disabled = true;
@@ -11098,7 +11171,7 @@ async function sendSuggestFix_() {
     if (r && r.missingTable) {
       // add_song_suggestions.sql not run yet - send it as an error report instead.
       const desc = [note, changes.title ? `Name: ${changes.title.old} -> ${changes.title.new}` : '', changes.artist ? `Artist: ${changes.artist.old} -> ${changes.artist.new}` : '',
-        changes.capo ? `Capo: ${changes.capo.old} -> ${changes.capo.new}` : '', ...(lines.map(l => `Line ${l.i + 1}: "${l.old}" -> "${l.new}"`))].filter(Boolean).join('\n');
+        changes.capo ? `Capo: ${changes.capo.old} -> ${changes.capo.new}` : '', changes.tags ? `Tags: ${changes.tags.add.map(t => '+' + t).concat(changes.tags.remove.map(t => '-' + t)).join(', ')}` : '', ...(lines.map(l => `Line ${l.i + 1}: "${l.old}" -> "${l.new}"`))].filter(Boolean).join('\n');
       await api('createErrorReport', { song_id: song.id, song_title: song.title, artist: song.artist, description: desc });
     }
     _sf = null; closeModal();
@@ -11120,23 +11193,78 @@ function loadSuggestions_() {
 function suggestionParts_(c) {
   const parts = [];
   ['title', 'artist', 'capo'].forEach(k => { if (c[k]) parts.push({ k, label: { title: 'Song name', artist: 'Artist', capo: 'Capo' }[k] }); });
+  const tg = c.tags || {};
+  (tg.add || []).forEach((t, n) => parts.push({ k: 'tagadd:' + n, label: `add tag "${t}"` }));
+  (tg.remove || []).forEach((t, n) => parts.push({ k: 'tagrm:' + n, label: `remove tag "${t}"` }));
   (c.lines || []).forEach((l, n) => parts.push({ k: 'line:' + n, label: 'line ' + (l.i + 1) }));
   return parts;
 }
-function suggestionDiffHtml_(c, x) {
+function sgBox_(x, k) { return x && x.status === 'pending' ? `<input type="checkbox" class="sg-pick" data-sg="${x.id}" data-k="${k}" checked onchange="sgPickChanged_(${x.id})" title="Use this change">` : ''; }
+// Song name / artist / capo / tags (the lines are shown inside the whole song - see sgSongHtml_).
+function suggestionDiffHtml_(c, x, withLines) {
   const pick = x && x.status === 'pending';
-  const box = k => pick ? `<input type="checkbox" class="sg-pick" data-sg="${x.id}" data-k="${k}" checked onchange="sgPickChanged_(${x.id})" title="Use this change">` : '';
   const rows = [];
-  const meta = (k, lab, o, n) => rows.push(`<label class="sg-meta${pick ? ' pickable' : ''}">${box(k)}<span><b>${lab}:</b> <span class="sg-old">${o}</span> → <span class="sg-new">${n}</span></span></label>`);
+  const meta = (k, lab, o, n) => rows.push(`<label class="sg-meta${pick ? ' pickable' : ''}">${sgBox_(x, k)}<span><b>${lab}:</b> <span class="sg-old">${o}</span> → <span class="sg-new">${n}</span></span></label>`);
   if (c.title) meta('title', 'Song name', escapeHtml(c.title.old), escapeHtml(c.title.new));
   if (c.artist) meta('artist', 'Artist', escapeHtml(c.artist.old), escapeHtml(c.artist.new));
   if (c.capo) meta('capo', 'Capo', c.capo.old || 'none', c.capo.new || 'none');
-  if (c.lines && c.lines.length) rows.push(`<div class="sg-diff">${c.lines.map((l, n) => `<label class="sg-lineno${pick ? ' pickable' : ''}">${box('line:' + n)}line ${l.i + 1}</label><div class="del${l.rtl ? ' rtl' : ''}" style="${l.rtl ? sfLineStyle_(l) : ''}">${escapeHtml(l.old) || '&nbsp;'}</div><div class="add${l.rtl ? ' rtl' : ''}" style="${l.rtl ? sfLineStyle_(l) : ''}">${escapeHtml(l.new) || '&nbsp;'}</div>`).join('')}</div>`);
+  const tg = c.tags || {};
+  const known = new Set(); songs.forEach(sg => splitCategories(sg.categories).tags.forEach(t => known.add(t)));
+  (tg.add || []).forEach((t, n) => rows.push(`<label class="sg-meta${pick ? ' pickable' : ''}">${sgBox_(x, 'tagadd:' + n)}<span><b>Add tag:</b> <span class="sg-new">${escapeHtml(t)}</span>${known.has(t) ? '' : ' <span class="sg-newtag">new tag</span>'}</span></label>`));
+  (tg.remove || []).forEach((t, n) => rows.push(`<label class="sg-meta${pick ? ' pickable' : ''}">${sgBox_(x, 'tagrm:' + n)}<span><b>Remove tag:</b> <span class="sg-old">${escapeHtml(t)}</span></span></label>`));
+  if (withLines && c.lines && c.lines.length) rows.push(`<div class="sg-diff">${c.lines.map((l, n) => `<label class="sg-lineno${pick ? ' pickable' : ''}">${sgBox_(x, 'line:' + n)}line ${l.i + 1}</label><div class="del${l.rtl ? ' rtl' : ''}" style="${l.rtl ? sfLineStyle_(l) : ''}">${escapeHtml(l.old) || '&nbsp;'}</div><div class="add${l.rtl ? ' rtl' : ''}" style="${l.rtl ? sfLineStyle_(l) : ''}">${escapeHtml(l.new) || '&nbsp;'}</div>`).join('')}</div>`);
   return rows.join('');
 }
+// The whole song, with each suggested line change shown where it is.
+const sgChartCache = {};
+function sgSongHtml_(x, chart) {
+  const c = x.changes || {}, changes = c.lines || [];
+  const lines = chartLinesForSuggest_(chart);
+  const at = {}, used = new Set(), missing = [];
+  changes.forEach((ch, n) => {
+    let idx = (lines[ch.i] && sfSame_(lines[ch.i].text, ch.old) && !used.has(ch.i)) ? ch.i : lines.findIndex((l, k) => !used.has(k) && sfSame_(l.text, ch.old));
+    if (idx < 0) { missing.push(n); return; }
+    used.add(idx); at[idx] = n;
+  });
+  const pick = x.status === 'pending';
+  const rows = lines.map((l, i) => {
+    const st = sfLineStyle_(l);
+    if (!(i in at)) return `<div class="sg-ln${l.red ? ' red' : ''}" style="${st}">${escapeHtml(l.text) || '&nbsp;'}</div>`;
+    const n = at[i], ch = changes[n];
+    return `<div class="sg-chg" data-chg="${x.id}">${pick ? `<label class="sg-lineno sg-chk pickable" title="Use this change (line ${i + 1})">${sgBox_(x, 'line:' + n)}</label>` : ''}
+      <div class="sg-ln del${l.red ? ' red' : ''}" style="${st}">${escapeHtml(ch.old) || '&nbsp;'}</div>
+      <div class="sg-ln add${l.red ? ' red' : ''}" style="${st}">${escapeHtml(ch.new) || '&nbsp;'}</div></div>`;
+  });
+  const miss = missing.length ? `<div class="error" style="font-size:12px;margin:6px 0;">${missing.length} changed line${missing.length > 1 ? 's' : ''} no longer match the song (it was edited since). Shown here:</div>${suggestionDiffHtml_({ lines: missing.map(n => changes[n]) }, null, true)}` : '';
+  return `${miss}<div class="sg-song-box" dir="ltr"><div class="sg-song-inner">${rows.join('')}</div></div>`;
+}
+async function loadSuggestionSong_(id) {
+  const x = (suggestionsCache || []).find(s => s.id === id); if (!x) return;
+  const host = document.getElementById('sgSong' + id); if (!host || host.dataset.loaded) return;
+  if (!((x.changes || {}).lines || []).length) { host.innerHTML = ''; host.dataset.loaded = '1'; return; }
+  host.innerHTML = '<div class="muted" style="font-size:12px;">Loading the song…</div>';
+  try {
+    if (sgChartCache[x.song_id] === undefined) { const r = await api('songContent', { id: x.song_id }); sgChartCache[x.song_id] = r.chords_lyrics || ''; }
+    host.innerHTML = sgSongHtml_(x, sgChartCache[x.song_id]); host.dataset.loaded = '1';
+    const box = host.querySelector('.sg-song-box'), first = host.querySelector('.sg-chg');
+    if (box) {
+      const rtl = host.querySelectorAll('.sg-ln[style*="right"]').length > host.querySelectorAll('.sg-ln').length / 2;
+      if (rtl) box.scrollLeft = box.scrollWidth;
+      if (first) box.scrollTop = Math.max(0, first.offsetTop - box.offsetTop - 60);
+    }
+  } catch (err) {
+    // Couldn't load the song - fall back to just the changed lines.
+    host.innerHTML = suggestionDiffHtml_({ lines: x.changes.lines }, x, true); host.dataset.loaded = '1';
+  }
+  sgPickChanged_(id);
+}
+// Which parts are ticked. A part with no box on screen yet counts as ticked.
 function sgPicked_(id) {
-  const all = Array.from(document.querySelectorAll(`.sg-pick[data-sg="${id}"]`));
-  return { all: all.length, keys: new Set(all.filter(b => b.checked).map(b => b.dataset.k)) };
+  const x = (suggestionsCache || []).find(s => s.id === id);
+  const parts = x ? suggestionParts_(x.changes || {}) : [];
+  const boxes = {}; document.querySelectorAll(`.sg-pick[data-sg="${id}"]`).forEach(b => { boxes[b.dataset.k] = b.checked; });
+  const keys = new Set(parts.filter(p => boxes[p.k] !== false).map(p => p.k));
+  return { all: parts.length, keys };
 }
 function sgPickChanged_(id) {
   const { all, keys } = sgPicked_(id);
@@ -11159,7 +11287,7 @@ function renderSuggestions_() {
       const song = songs.find(s => s.id === x.song_id);
       const h = userHistory[x.user_id] || { n: 1, ok: 0 };
       const c = x.changes || {};
-      const what = [c.title ? 'Song name' : '', c.artist ? 'Artist' : '', c.capo ? 'Capo' : '', (c.lines || []).length ? `${c.lines.length} line${c.lines.length > 1 ? 's' : ''}` : '', x.note ? 'note' : ''].filter(Boolean).join(', ');
+      const what = [c.title ? 'Song name' : '', c.artist ? 'Artist' : '', c.capo ? 'Capo' : '', (c.tags && ((c.tags.add || []).length || (c.tags.remove || []).length)) ? 'tags' : '', (c.lines || []).length ? `${c.lines.length} line${c.lines.length > 1 ? 's' : ''}` : '', x.note ? 'note' : ''].filter(Boolean).join(', ');
       return `<div class="card sg-card${suggestionsOpen.has(x.id) ? ' open' : ''}" id="sgCard${x.id}">
         <div class="sg-head" onclick="toggleSuggestion_(${x.id})">
           <span class="sg-caret">▸</span>
@@ -11174,7 +11302,8 @@ function renderSuggestions_() {
           <div class="muted" style="font-size:12px;">${h.n > 1 ? `${h.n} suggestions from them (${h.ok} approved)` : 'First suggestion from them'}</div>
           ${song ? `<span class="adv-link" onclick="goTo('detail',{id:'${song.id}'})">Open song</span>` : ''}
         </div>
-        ${suggestionDiffHtml_(c, x)}
+        ${suggestionDiffHtml_(c, x, false)}
+        <div class="sg-song" id="sgSong${x.id}"></div>
         ${x.note ? `<div class="sg-note" dir="auto">“${escapeHtml(x.note)}”</div>` : ''}
         ${x.status === 'pending' ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
           <button class="btn" id="sgApprove${x.id}" style="background:#2f9e66;" onclick="approveSuggestion_(${x.id})">Approve</button>
@@ -11186,6 +11315,7 @@ function renderSuggestions_() {
       </div>`;
     }).join('') || `<div class="muted" style="font-size:13px;">${suggestionsFilter === 'pending' ? 'No suggestions waiting.' : 'None yet.'}</div>`}
     ${list.length > shown.length ? `<button class="btn secondary" onclick="suggestionsShowAll=true;renderSuggestions_()">Show all ${list.length}</button>` : ''}`;
+  shown.forEach(x => { if (suggestionsOpen.has(x.id)) loadSuggestionSong_(x.id); });
 }
 // Open/close one suggestion without re-drawing the list (keeps tick boxes as they are).
 const suggestionsOpen = new Set();
@@ -11193,7 +11323,7 @@ function toggleSuggestion_(id) {
   const card = document.getElementById('sgCard' + id); if (!card) return;
   const open = !card.classList.contains('open');
   card.classList.toggle('open', open);
-  if (open) suggestionsOpen.add(id); else suggestionsOpen.delete(id);
+  if (open) { suggestionsOpen.add(id); loadSuggestionSong_(id); } else suggestionsOpen.delete(id);
 }
 async function deleteSuggestion_(id) {
   const x = (suggestionsCache || []).find(s => s.id === id); if (!x) return;
@@ -11239,11 +11369,13 @@ async function approveSuggestion_(id) {
   // Only the parts that are still ticked (all of them if there are no boxes).
   const parts = suggestionParts_(c0);
   const picked = sgPicked_(id);
-  const keep = picked.all ? picked.keys : new Set(parts.map(p => p.k));
+  const keep = picked.keys;
   if (!keep.size) { alert('Tick at least one change to approve, or use Reject.'); return; }
   const c = {};
   ['title', 'artist', 'capo'].forEach(k => { if (c0[k] && keep.has(k)) c[k] = c0[k]; });
   c.lines = (c0.lines || []).filter((l, n) => keep.has('line:' + n));
+  const tg0 = c0.tags || {};
+  const tagAdd = (tg0.add || []).filter((t, n) => keep.has('tagadd:' + n)), tagRm = (tg0.remove || []).filter((t, n) => keep.has('tagrm:' + n));
   const partial = keep.size < parts.length;
   let partNote = '';
   if (partial) {
@@ -11263,12 +11395,13 @@ async function approveSuggestion_(id) {
     const updated = {
       id: song.id, title: c.title ? c.title.new : song.title, title_hebrew: song.title_hebrew || '',
       artist: c.artist ? c.artist.new : song.artist, artist_hebrew: song.artist_hebrew || '',
-      categories: song.categories || [], capo: c.capo ? c.capo.new : (song.capo || 0), youtube_url: song.youtube_url || '',
+      categories: Array.from(new Set((song.categories || []).filter(t => !tagRm.includes(t)).concat(tagAdd))), capo: c.capo ? c.capo.new : (song.capo || 0), youtube_url: song.youtube_url || '',
       chords_lyrics: chart, lyrics_only: deriveLyricsOnly_(chart), published: song.published !== false,
     };
     await api('updateSong', { song: updated });
-    Object.assign(song, { updated_at: new Date().toISOString(), title: updated.title, artist: updated.artist, capo: updated.capo, chords_lyrics: chart, lyrics_only: updated.lyrics_only, chords_used: chordsUsedIn(chart, 0) });
+    Object.assign(song, { updated_at: new Date().toISOString(), title: updated.title, artist: updated.artist, capo: updated.capo, categories: updated.categories, chords_lyrics: chart, lyrics_only: updated.lyrics_only, chords_used: chordsUsedIn(chart, 0) });
     songContentById[song.id] = { chords_lyrics: chart, lyrics_only: updated.lyrics_only };
+    sgChartCache[song.id] = chart;
     const skippedLabels = parts.filter(p => !keep.has(p.k)).map(p => p.label);
     await api('decideSuggestion', { id, status: 'approved', admin_note: partial ? `Partly approved - not used: ${skippedLabels.join(', ')}${partNote ? '. ' + partNote : ''}` : '' });
     const thanks = partial
