@@ -95,6 +95,12 @@
   .sf-picker{margin-top:8px;border:1px solid var(--border);border-radius:10px;padding:8px;background:rgba(127,127,127,.04);}
   .sf-picker input{width:100%;box-sizing:border-box;margin:0 0 8px;}
   .sf-tag-list{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto;}
+  .fs-row{display:grid;grid-template-columns:minmax(0,1fr) 34% 52px;gap:8px;align-items:center;padding:5px 0;font-size:13px;border-top:1px solid rgba(127,127,127,.12);}
+  .fs-row:first-of-type{border-top:none;}
+  .fs-label{min-width:0;}
+  .fs-bar{height:8px;border-radius:4px;background:rgba(127,127,127,.12);overflow:hidden;}
+  .fs-bar span{display:block;height:100%;background:var(--teal);border-radius:4px;}
+  .fs-n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
   .sf-hint{font-size:11px;font-weight:400;color:var(--muted);}
   .sf-sub{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px;}
   .sf-lines{max-height:42vh;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff);padding:4px 0;margin-bottom:8px;}
@@ -1214,7 +1220,7 @@ function applyTheme_() {
 }
 applyTheme_();
 try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (displayPrefs.theme === 'auto') applyTheme_(); }); } catch (e) {}
-function setThemePref(t) {
+function setThemePref(t) { trackFeature_('theme');
   displayPrefs.theme = t;
   saveDisplayPrefs_();
   applyTheme_();
@@ -1224,7 +1230,7 @@ function setThemePref(t) {
 // easier chord shapes ('capo', the default), or in the original key with
 // no capo ('none') - Settings > Capo.
 function defaultCapoFor_(song) { return displayPrefs.capoMode === 'none' ? 0 : ((song && song.capo) || 0); }
-function setCapoMode_(m) {
+function setCapoMode_(m) { trackFeature_('capo_setting');
   displayPrefs.capoMode = m === 'none' ? 'none' : 'capo';
   saveDisplayPrefs_();
   playerState.songId = null; // the next song opened uses the new choice
@@ -1851,7 +1857,7 @@ function applyDisplayPrefsToOpenSong_() {
   playerState.showChords = displayPrefs.showChords;
   renderDetail();
 }
-function setChordInstrument(k) {
+function setChordInstrument(k) { trackFeature_('instrument');
   displayPrefs.instrument = k;
   saveDisplayPrefs_();
   renderMenuDrawerSettings_();
@@ -1879,7 +1885,7 @@ function updateLangToggleButtons_() {
   document.querySelectorAll('.drawer-label').forEach(el => { el.textContent = uiLang === 'he' ? el.dataset.he : el.dataset.en; });
   document.querySelectorAll('.lang-toggle-btn').forEach(btn => { btn.textContent = uiLang === 'he' ? 'EN' : 'עברית'; });
 }
-function toggleUiLang() {
+function toggleUiLang() { trackFeature_('language_switch');
   uiLang = uiLang === 'he' ? 'en' : 'he';
   try { localStorage.setItem(UI_LANG_KEY, uiLang); } catch (e) {}
   if (uiLang !== 'he') untranslateDom_();
@@ -1949,7 +1955,7 @@ let adminSection = 'communication'; // 'communication' | 'users' | 'stats' | 'ba
 const ADMIN_SECTIONS = {
   communication: { tabs: ['requests', 'messages', 'errors'], default: 'requests' },
   users:         { tabs: ['users', 'activity', 'usernames'], default: 'users' },
-  stats:         { tabs: ['overview', 'topSongs'],            default: 'overview' },
+  stats:         { tabs: ['overview', 'topSongs', 'features'], default: 'overview' },
   // Its own top-level section (not a toolbar living on every tab - see the
   // old renderAdminToolbar()) with one pane, same shape as Users above.
   backup:        { tabs: ['backup'],                          default: 'backup' },
@@ -2481,6 +2487,7 @@ async function apiList() {
 // Apps Script can't handle an OPTIONS preflight.
 async function api(action, fields) {
   if (isOffline) throw offlineError_();
+  if (FEATURE_BY_ACTION[action]) trackFeature_(FEATURE_BY_ACTION[action]);
   // See CONFIG.USE_SUPABASE above and the SUPABASE BACKEND ADAPTER section
   // right below this function - when set, every action is answered by
   // supaApi() (talking to Postgres/Supabase directly) instead of a fetch to
@@ -3236,6 +3243,12 @@ async function supaApi(action, fields) {
       .eq('status', 'pending').eq('archived', false).gt('created_at', since);
     throwIfErr_(error);
     return { success: true, count: count || 0 };
+  }
+  if (action === 'getFeatureStats') {
+    await supaRequireAdmin_();
+    const { data, error } = await getSupa_().rpc('admin_feature_stats');
+    if (error) { if (/admin_feature_stats|function/i.test(error.message || '')) return { missing: true }; throwIfErr_(error); }
+    return Object.assign({ success: true }, data || {});
   }
   if (action === 'getAdminNewErrors') {
     await supaRequireAdmin_();
@@ -4377,6 +4390,7 @@ function startAfterSignIn() {
   // recordSongView_'s incrementSongView call - never blocks anything or
   // surfaces an error to the person using the app.
   api('logVisit', { country: detectVisitorCountry_(), mode: isStandaloneDisplay() ? 'home' : 'browser', platform: devicePlatform_(), lang: uiLang }).catch(() => {});
+  setTimeout(() => { trackSettingsSnapshot_(); flushFeatures_(); }, 4000);
 }
 
 // Fetches one song's full text on demand — used when its detail page is
@@ -5584,7 +5598,7 @@ function instrumentChordPopoverHtml_(chordName, instrument) {
 // never flashes open just because the mouse passed over a chord.
 let chordPopoverEl = null;
 let chordPopoverOpenFor = null;
-function showChordPopover(target, chordName) {
+function showChordPopover(target, chordName) { trackFeature_('chord_diagram');
   hideChordPopover();
   const instr = displayPrefs.instrument || 'guitar';
   const html = instr === 'guitar' ? chordDiagramPopoverHtml(chordName) : instrumentChordPopoverHtml_(chordName, instr);
@@ -5640,7 +5654,7 @@ let printPreviewState = null; // { songId, fontSize, bold, columns, rtl, capo, t
 
 // ---- Print many songs at once (a playlist, or Favorites) -------------------
 const BULK_PRINT_MAX = 60;
-function openBulkPrint_(ids, title) {
+function openBulkPrint_(ids, title) { trackFeature_('bulk_print');
   ids = (ids || []).filter(id => songs.some(s => s.id === id));
   if (!ids.length) { alert('There are no songs to print here.'); return; }
   bulkPrintPick_ = { ids, title: title || 'Songs', on: new Set(ids.slice(0, BULK_PRINT_MAX)) };
@@ -5758,10 +5772,10 @@ function renderBulkPrintPreview_() {
   if (cnt) cnt.textContent = count === 1 ? '1 page' : `${count} pages`;
   if (paper) fitPrintPagesToScreen_(paper);
 }
-function openBulkPrintFromFavorites_() {
+function openBulkPrintFromFavorites_() { trackFeature_('bulk_print');
   openBulkPrint_(filteredSongs().map(s => s.id), 'My Favorites');
 }
-function openPrintPreview(songId) {
+function openPrintPreview(songId) { trackFeature_('print');
   const song = songs.find(s => s.id === songId);
   if (!song) return;
   if (song.chords_lyrics === undefined) { alert('Still loading this song’s chart — try Print again in a moment.'); return; }
@@ -6424,7 +6438,7 @@ function setResumeWindow_(k) { try { localStorage.setItem(RESUME_WINDOW_KEY, k);
 // autoscroll / recording, like before.
 const KEEP_AWAKE_KEY = 'jgc_keep_awake';
 function keepAwakeMode_() { let k = 'song'; try { k = localStorage.getItem(KEEP_AWAKE_KEY) || 'song'; } catch (e) {} return ['song', 'always', 'off'].includes(k) ? k : 'song'; }
-function setKeepAwakeMode_(k) { try { localStorage.setItem(KEEP_AWAKE_KEY, k); } catch (e) {} applyKeepAwake_(); renderSettings_(); }
+function setKeepAwakeMode_(k) { trackFeature_('keep_awake_setting'); try { localStorage.setItem(KEEP_AWAKE_KEY, k); } catch (e) {} applyKeepAwake_(); renderSettings_(); }
 const APP_LAST_ACTIVE_KEY = 'jgc_last_active_at';
 function markAppActive_() { try { localStorage.setItem(APP_LAST_ACTIVE_KEY, String(Date.now())); } catch (e) {} }
 function appIdleTooLong_() {
@@ -6650,6 +6664,55 @@ function closeMobileDrawer() { document.getElementById('mobileDrawer').classList
    ============================================================ */
 let deferredInstallPrompt = null;
 let installBannerDismissed = false;
+/* ============================================================
+   FEATURE STATS (add_feature_stats.sql) - which features people use.
+   Each feature is sent at most once per day per device (in one small
+   batch), so it costs almost nothing. Admins (and View As) aren't counted.
+   ============================================================ */
+var FEATURE_BY_ACTION = { createRequest: 'song_request', createErrorReport: 'error_report', createSuggestion: 'suggest_fix', searchLyrics: 'lyrics_search' };
+var FEATURE_KEY = 'jgc_feat_day_v1';
+var _featTimer = null, _featMissing = false;
+function featDay_() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function featState_() {
+  let st = null; try { st = JSON.parse(localStorage.getItem(FEATURE_KEY) || 'null'); } catch (e) {}
+  if (!st || st.day !== featDay_()) st = { day: featDay_(), sent: [], pending: [] };
+  return st;
+}
+function trackFeature_(k) {
+  try {
+    if (_featMissing || !currentUser || currentUser.isAdmin || (typeof viewAsUser !== 'undefined' && viewAsUser)) return;
+    const st = featState_();
+    if (st.sent.includes(k) || st.pending.includes(k)) return;
+    st.pending.push(k); localStorage.setItem(FEATURE_KEY, JSON.stringify(st));
+    clearTimeout(_featTimer); _featTimer = setTimeout(flushFeatures_, 8000);
+  } catch (e) {}
+}
+function flushFeatures_() {
+  try {
+    if (_featMissing || isOffline || !currentUser || currentUser.isAdmin) return;
+    const st = featState_(); if (!st.pending.length) return;
+    const list = st.pending.slice(0, 40);
+    getSupa_().rpc('log_features', { p_features: list }).then(({ error }) => {
+      if (error) { if (/log_features|function/i.test(error.message || '')) _featMissing = true; return; }
+      const now = featState_(); if (now.day !== st.day) return;
+      now.sent = Array.from(new Set(now.sent.concat(list))); now.pending = now.pending.filter(x => !list.includes(x));
+      localStorage.setItem(FEATURE_KEY, JSON.stringify(now));
+    }, () => {});
+  } catch (e) {}
+}
+// Settings people have switched on, counted once a day while they use the app.
+function trackSettingsSnapshot_() {
+  try {
+    if (uiLang === 'he') trackFeature_('on_hebrew');
+    const th = displayPrefs.theme || 'light'; if (th !== 'light') trackFeature_('on_theme_' + th);
+    if (displayPrefs.capoMode === 'none') trackFeature_('on_no_capo');
+    if (displayPrefs.showChords === false) trackFeature_('on_lyrics_only');
+    const ins = displayPrefs.instrument || 'guitar'; if (ins !== 'guitar') trackFeature_('on_' + ins);
+    const ka = keepAwakeMode_(); if (ka !== 'song') trackFeature_('on_awake_' + ka);
+    if (isStandaloneDisplay()) trackFeature_('on_home_screen_app');
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushFeatures_(); });
 function isStandaloneDisplay() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
 // 'ios' | 'android' | 'desktop' - only for the admin's home-screen stat.
 function devicePlatform_() {
@@ -6676,7 +6739,7 @@ function hideInstallBanner() {
 }
 // If the browser won't show its own install window (already dismissed once,
 // or a browser that only makes plain shortcuts), explain how to do it by hand.
-function showInstallHelp_() {
+function showInstallHelp_() { trackFeature_('install_help');
   openModal(`<h2 style="margin-top:0">Install the app</h2>
     <p>Open this site in <b>Google Chrome</b>, tap the <b>⋮</b> menu (top right), then tap <b>Install app</b> (or <b>Add to Home screen</b> → <b>Install</b>).</p>
     <p class="muted" style="font-size:13px;">If it only offers “Create shortcut”, the app will open like a normal web page. Using Chrome usually fixes this. If the app was installed before, remove the old icon first.</p>
@@ -7128,7 +7191,7 @@ function alphabetJump_(letter) {
 // Toggles whether the signed-in (or, during View As, impersonated) user's
 // current Favorites are saved for offline viewing — see setOfflineAvailable/
 // removeOfflineAvailable above.
-async function toggleFavoritesOffline() {
+async function toggleFavoritesOffline() { trackFeature_('offline');
   const btn = document.getElementById('favOfflineBtn');
   const already = await isOfflineAvailable('favorites');
   if (already) {
@@ -7230,7 +7293,7 @@ function renderSongListBody() {
 }
 function changeSongPage(p) { songListPage = p; renderSongListBody(); document.getElementById('songListBody').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
-function goRandomSong() {
+function goRandomSong() { trackFeature_('random_song');
   const list = filteredSongs().length ? filteredSongs() : visibleSongs_();
   if (list.length === 0) { alert('No songs to pick from yet.'); return; }
   const pick = list[Math.floor(Math.random() * list.length)];
@@ -7298,7 +7361,7 @@ function syncFavoriteUI_(songId, isFav) {
 // defensive fallback rather than because escaping is actually expected to
 // matter here.
 function cssEscape_(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&'); }
-function toggleFavoriteFor(songId) {
+function toggleFavoriteFor(songId) { trackFeature_('favorite');
   if (!currentUser) { alert('Sign in with Google first to save favorites.'); return; }
   if (pendingFavoriteToggles.has(songId)) return;
   pendingFavoriteToggles.add(songId);
@@ -7378,7 +7441,7 @@ function renderKnownChords() {
   document.getElementById('app').innerHTML = html;
   if (view.name === 'knownChords') window.scrollTo(0, keepY);
 }
-function toggleKnownChord(c) {
+function toggleKnownChord(c) { trackFeature_('known_chords');
   // During "View As" this mutates the impersonated user's own known-chords
   // list in place (viewAsData.knownChords) instead of the admin's.
   const list = viewAsUser ? viewAsData.knownChords : knownChords;
@@ -7935,6 +7998,7 @@ window.addEventListener('message', e => {
   let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
   if (!d || typeof d !== 'object') return;
   if (d.event === 'onStateChange' && typeof d.info === 'number') _ytState = d.info;
+  if (_ytState === 1) trackFeature_('youtube');
   else if ((d.event === 'infoDelivery' || d.event === 'initialDelivery') && d.info && typeof d.info.playerState === 'number') _ytState = d.info.playerState;
 });
 function ytListen_(iframe) {
@@ -8074,7 +8138,7 @@ function openMyCapoPicker() {
     </div>
   `);
 }
-function setMyCapo(n) {
+function setMyCapo(n) { trackFeature_('my_capo');
   playerState.myCapo = n;
   saveMyCapo_(playerState.songId, n);
   closeModal();
@@ -8098,7 +8162,7 @@ function saveMyCapo_(songId, capo) {
     if (/user_song_capos/.test((err && err.message) || '')) showToast('Saving "My Capo" needs add_my_capo.sql to be run first.');
   });
 }
-function changeSpeed(delta) {
+function changeSpeed(delta) { trackFeature_('autoscroll_speed');
   playerState.speed = Math.max(0.2, Math.min(3, +(playerState.speed + delta).toFixed(1)));
   if (playerState.playing) {
     const label = document.querySelector('#playFloatBar .speed-group span');
@@ -8114,10 +8178,10 @@ function changeSpeed(delta) {
 // key" shift applied on top, both feeding the same transposeSemitones
 // passed into renderChart()/chordsUsedIn() in renderDetail()).
 function toggleAdvanced() { playerState.advancedOpen = !playerState.advancedOpen; renderDetail(); }
-function changeFontStep(delta) { playerState.fontSize = Math.max(-4, Math.min(8, (playerState.fontSize||0) + delta)); renderDetail(); }
+function changeFontStep(delta) { trackFeature_('font_size'); playerState.fontSize = Math.max(-4, Math.min(8, (playerState.fontSize||0) + delta)); renderDetail(); }
 function toggleBold() { playerState.bold = !playerState.bold; renderDetail(); }
-function toggleShowChords() { playerState.showChords = !playerState.showChords; renderDetail(); }
-function changeTranspose(delta) {
+function toggleShowChords() { trackFeature_('hide_chords'); playerState.showChords = !playerState.showChords; renderDetail(); }
+function changeTranspose(delta) { trackFeature_('transpose');
   playerState.transpose = Math.max(-11, Math.min(11, (playerState.transpose||0) + delta));
   // While locked, the saved value follows the change (back to 0 = unlocked).
   if (transposeLocked_()) saveMyTranspose_(playerState.songId, playerState.transpose || null);
@@ -8150,7 +8214,7 @@ function saveMyTranspose_(songId, t) {
     if (/user_song_transposes/.test((err && err.message) || '')) showToast('Locking a transpose needs add_transpose_lock.sql to be run first.');
   });
 }
-function togglePlay() {
+function togglePlay() { trackFeature_('autoscroll');
   // Only ever the ENTRY into Play Mode (the plain "▶ Play" button, shown
   // when not already playing) - once inside Play Mode, the floating bar's
   // own Pause/Resume and Stop buttons (pausePlay/stopPlayMode below) take
@@ -8336,7 +8400,7 @@ function recRefreshUi_() {
   } else if (bar) bar.remove();
 }
 function toggleRecording_() { recActive_() ? stopRecording_() : startRecording_(); }
-async function startRecording_() {
+async function startRecording_() { trackFeature_('record');
   if (recActive_()) return;
   discardRecording_();
   const song = songs.find(x => x.id === view.id);
@@ -9334,7 +9398,7 @@ function renderPlaylistCards(list, size) {
     <div class="muted">${p.song_ids ? p.song_ids.length + ' songs · ' : (typeof p.song_count === 'number' ? p.song_count + ' songs · ' : '')}${p.visibility === 'public' ? 'Public' : p.visibility === 'shared' ? 'Shared' : 'Private'} · by ${escapeHtml(playlistByLabel_(p))}</div>
   </div>`).join('') + `</div>`;
 }
-async function createPlaylistPrompt() {
+async function createPlaylistPrompt() { trackFeature_('playlist');
   const title = await customPromptAsync('Playlist name', '', { title: 'New Playlist', submitLabel: 'Create' });
   if (!title) return;
   api('createPlaylist', Object.assign({ title, visibility: 'private', song_ids: [], shared_with: [] }, viewAsFields()))
@@ -9414,7 +9478,7 @@ function renderPlaylistDetail() {
   if (!isOffline && list.length) refreshPlaylistOfflineButton(p.id);
 }
 
-async function togglePlaylistOffline(playlistId) {
+async function togglePlaylistOffline(playlistId) { trackFeature_('offline');
   const setId = offlineSetIdForPlaylist(playlistId);
   const btn = document.getElementById('playlistOfflineBtn');
   const already = await isOfflineAvailable(setId);
@@ -9610,7 +9674,7 @@ function createPlaylistForAdd(songId) {
 // song_ids and only sends an updatePlaylist for the ones that actually
 // changed (added or removed), all in parallel, then closes once every
 // request has settled.
-function saveAddToPlaylist(songId) {
+function saveAddToPlaylist(songId) { trackFeature_('playlist');
   const mine = viewAsUser ? (viewAsData.playlists||[]) : playlists.filter(p => p.owner_email === currentUser.email);
   const ops = mine.map(p => {
     const has = (p.song_ids||[]).includes(songId);
@@ -10363,6 +10427,7 @@ function renderAdmin() {
   else if (adminTab === 'errors') loadAdminErrors();
   else if (adminTab === 'topSongs') renderAdminTopSongs();
   else if (adminTab === 'overview') loadAdminStatsOverview();
+  else if (adminTab === 'features') loadAdminFeatureStats_();
   else if (adminTab === 'backup') renderAdminBackup();
   else if (adminTab === 'activity') { document.getElementById('adminBody').innerHTML = '<div id="chartAlertsCard"><div class="muted">Loading…</div></div>'; loadChartAlerts_(); loadDeviceMatches_(); }
   else if (adminTab === 'usernames') { document.getElementById('adminBody').innerHTML = '<div id="usernameAccountsCard"><div class="muted">Loading…</div></div>'; loadUsernameAccounts_(); loadDeviceMatches_(); }
@@ -10424,7 +10489,8 @@ function renderAdminNav() {
   } else if (adminSection === 'stats') {
     nav.innerHTML = `
       <button class="${adminTab==='overview'?'active':''}" onclick="goAdminTab('overview')">Overview</button>
-      <button class="${adminTab==='topSongs'?'active':''}" onclick="goAdminTab('topSongs')">Top Songs</button>`;
+      <button class="${adminTab==='topSongs'?'active':''}" onclick="goAdminTab('topSongs')">Top Songs</button>
+      <button class="${adminTab==='features'?'active':''}" onclick="goAdminTab('features')">Features</button>`;
   } else {
     nav.innerHTML = '';
   }
@@ -11744,6 +11810,51 @@ function appLangCardHtml_() {
       <div class="muted" style="font-size:11.5px;margin-top:8px;">People, not visits — by the language on their most recent visit.${since ? ` Counting since ${escapeHtml(since)}.` : ''}</div>
     </div>`;
 }
+// ---- Stats › Features ----
+const FEATURE_GROUPS = [
+  { title: 'Playing songs', items: { autoscroll: 'Autoscroll', autoscroll_speed: 'Changed autoscroll speed', transpose: 'Transpose', my_capo: 'Set their own capo', chord_diagram: 'Tapped a chord (chord diagram)', youtube: 'Played the YouTube video', record: 'Record', tuner: 'Tuner', random_song: 'Random song', font_size: 'Bigger / smaller text', hide_chords: 'Hide chords (lyrics only)' } },
+  { title: 'Saving & organizing', items: { favorite: 'Favorites (tapped ♥)', playlist: 'Playlists (created / added songs)', offline: 'Offline download', known_chords: 'Known chords', print: 'Print one song', bulk_print: 'Print many songs', lyrics_search: 'Search inside lyrics' } },
+  { title: 'Talking to you', items: { song_request: 'Song requests', error_report: 'Error reports', suggest_fix: 'Suggested edits' } },
+  { title: 'Changed a setting', items: { language_switch: 'Switched language', theme: 'Changed theme', instrument: 'Changed instrument (guitar / ukulele / piano)', capo_setting: 'Capo setting', keep_awake_setting: 'Keep screen on setting', install_help: 'Opened install help' } },
+  { title: 'Settings people have on (counted on days they use the app)', items: { on_hebrew: 'App in Hebrew', on_theme_dark: 'Dark theme', on_theme_auto: 'Theme follows device', on_no_capo: 'Always without capo', on_lyrics_only: 'Chords hidden', on_ukulele: 'Ukulele', on_piano: 'Piano', on_awake_always: 'Keep screen on: always', on_awake_off: 'Keep screen on: off', on_home_screen_app: 'Uses the home-screen app' } },
+];
+const SAVED_LABELS = { favorites: 'Have at least one favorite', playlists: 'Made a playlist', my_transpose: 'Saved their own transpose', my_capo: 'Saved their own capo', known_chords: 'Marked known chords', requests: 'Sent a song request', messages: 'Sent you a message', error_reports: 'Sent an error report', suggestions: 'Suggested an edit' };
+let featureStatsCache = null, featureStatsRange = 'users_30';
+function loadAdminFeatureStats_() {
+  const body = document.getElementById('adminBody'); if (!body) return;
+  if (featureStatsCache) renderAdminFeatureStats_(); else body.innerHTML = '<div class="muted">Loading…</div>';
+  api('getFeatureStats', {}).then(d => { featureStatsCache = d; if (adminTab === 'features') renderAdminFeatureStats_(); })
+    .catch(err => { if (adminTab === 'features') body.innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`; });
+}
+function renderAdminFeatureStats_() {
+  const body = document.getElementById('adminBody'); if (!body || !featureStatsCache) return;
+  const d = featureStatsCache;
+  if (d.missing) { body.innerHTML = '<div class="card muted" style="font-size:13px;">Run <b>add_feature_stats.sql</b> in Supabase to start counting which features people use.</div>'; return; }
+  const by = {}; (d.features || []).forEach(f => by[f.feature] = f);
+  const R = featureStatsRange;
+  const rangeLabel = { users_7: 'last 7 days', users_30: 'last 30 days', users_all: d.since ? 'since ' + new Date(d.since + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'all time' }[R];
+  const pill = (k, lab) => `<button class="chip" style="cursor:pointer;border:1px solid var(--border);${R === k ? 'background:var(--teal);color:#fff;border-color:var(--teal);' : ''}" onclick="featureStatsRange='${k}';renderAdminFeatureStats_()">${lab}</button>`;
+  const active = d.active30 || 0;
+  const row = (label, n, max, sub) => `<div class="fs-row"><div class="fs-label">${escapeHtml(label)}${sub ? `<span class="muted"> · ${sub}</span>` : ''}</div><div class="fs-bar"><span style="width:${max ? Math.max(n ? 2 : 0, Math.round(n / max * 100)) : 0}%"></span></div><div class="fs-n">${n.toLocaleString()}</div></div>`;
+  const allN = Object.values(by).map(f => Number(f[R]) || 0);
+  const max = Math.max(1, ...allN);
+  const known = new Set(); FEATURE_GROUPS.forEach(g => Object.keys(g.items).forEach(k => known.add(k)));
+  const groups = FEATURE_GROUPS.map(g => {
+    const items = Object.keys(g.items).map(k => ({ k, label: g.items[k], n: Number((by[k] || {})[R]) || 0, days: Number((by[k] || {}).days_total) || 0, all: Number((by[k] || {}).users_all) || 0 }))
+      .sort((a, b) => b.n - a.n);
+    return `<div class="card"><h3 style="margin:0 0 8px;font-size:15px;">${g.title}</h3>${items.map(it => row(it.label, it.n, max, R === 'users_30' && active && it.n ? `${Math.round(it.n / active * 100)}%` : '')).join('')}</div>`;
+  }).join('');
+  const extra = (d.features || []).filter(f => !known.has(f.feature));
+  const saved = d.saved || {}, savedMax = Math.max(1, ...Object.values(saved).map(Number));
+  body.innerHTML = `<div class="card" style="font-size:13px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">${pill('users_7', '7 days')}${pill('users_30', '30 days')}${pill('users_all', 'All')}</div>
+      <div>Number of <b>people</b> who used each feature, ${rangeLabel}.${R === 'users_30' && active ? ` For comparison: <b>${active.toLocaleString()}</b> people opened the app in the last 30 days.` : ''}</div>
+      <div class="muted" style="margin-top:4px;">Counting started ${d.since ? new Date(d.since + 'T12:00:00').toLocaleDateString() : 'when the new version went live'} - people show up here as they use the new version. You (admins) aren't counted.</div>
+    </div>
+    ${groups}
+    ${extra.length ? `<div class="card"><h3 style="margin:0 0 8px;font-size:15px;">Other</h3>${extra.map(f => row(f.feature, Number(f[R]) || 0, max)).join('')}</div>` : ''}
+    ${Object.keys(saved).length ? `<div class="card"><h3 style="margin:0 0 4px;font-size:15px;">From saved data (all time)</h3><div class="muted" style="font-size:12px;margin-bottom:8px;">Counted from what's stored, so these go back to the beginning.</div>${Object.keys(SAVED_LABELS).filter(k => k in saved).map(k => row(SAVED_LABELS[k], Number(saved[k]) || 0, savedMax)).join('')}</div>` : ''}`;
+}
 function loadAdminStatsOverview() {
   if (statsOverviewCache) { renderAdminStatsOverview(); return; }
   const body = document.getElementById('adminBody');
@@ -12654,7 +12765,7 @@ function renderTuner() {
   document.getElementById('app').innerHTML = html;
 }
 
-async function startTuner() {
+async function startTuner() { trackFeature_('tuner');
   tunerError = null;
   tunerTuned = new Set(); tunerHold = null; tunerFlash = null;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
