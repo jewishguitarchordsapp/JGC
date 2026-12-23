@@ -3941,7 +3941,8 @@ async function supaApi(action, fields) {
     // The admin's reply about a song request / error report doesn't need to
     // sit in the inbox: archive the conversation, unless the user has
     // unread messages there that still need an answer.
-    if (sender === 'admin' && !isViewAsSend && ref && ref.id && (ref.type === 'request' || ref.type === 'error')) {
+    // Same for an automatic note like the thank-you for a suggested edit (archive_after).
+    if (sender === 'admin' && !isViewAsSend && ((ref && ref.id && (ref.type === 'request' || ref.type === 'error')) || fields.archive_after)) {
       try {
         const { count } = await getSupa_().from('messages').select('id', { count: 'exact', head: true })
           .eq('user_id', targetProfile.id).eq('sender', 'user').eq('read_by_admin', false).eq('archived', false);
@@ -5758,7 +5759,8 @@ function renderBulkPrintPreview_() {
   let html = '', count = 0, paper = null;
   list.forEach(song => {
     const capoNow = defaultCapoFor_(song);
-    const chartHtml = wrapChartForPrint(renderChart(song.chords_lyrics, (song.capo || 0) - capoNow));
+    // Same key as on the song page: capo setting + the transpose the user locked for this song.
+    const chartHtml = wrapChartForPrint(renderChart(song.chords_lyrics, (song.capo || 0) - capoNow + lockedTransposeFor_(song.id)));
     const headerHtml = `<div class="print-header">
           <div class="print-title">${escapeHtml(song.title)}</div>
           <div class="print-meta">${escapeHtml(fmtArtists_(song.artist))}${capoNow ? ` &middot; Capo ${capoNow}` : ''}</div>
@@ -5790,7 +5792,7 @@ function openPrintPreview(songId) { trackFeature_('print');
     // every print start from the same LTR default regardless of language.
     rtl: containsHebrew(song.chords_lyrics) || containsHebrew(song.title_hebrew),
     capo: sameSong ? playerState.capo : defaultCapoFor_(song),
-    transpose: sameSong ? (playerState.transpose||0) : 0,
+    transpose: sameSong ? (playerState.transpose||0) : lockedTransposeFor_(song.id),
     paper: defaultPrintPaper_()
   };
   renderPrintPreview();
@@ -6825,6 +6827,9 @@ function renderHome() {
 function effectiveFavorites() { return viewAsUser ? (viewAsData.favorites || []) : favorites; }
 let myCapos = {}; // { songId: capo } - this user's saved "My Capo" choices
 let myTransposes = {}; // { songId: semitones } - transposes the user LOCKED for a song
+// The transpose a user locked for a song (0 if none) - used by print, which
+// doesn't go through the song page's playerState.
+function lockedTransposeFor_(songId) { const v = effectiveMyTransposes()[songId]; return (v === undefined || v === null) ? 0 : (Number(v) || 0); }
 function effectiveMyTransposes() { return viewAsUser ? (viewAsData.myTransposes || (viewAsData.myTransposes = {})) : myTransposes; }
 function effectiveMyCapos() { return viewAsUser ? (viewAsData.myCapos || (viewAsData.myCapos = {})) : myCapos; }
 function effectiveKnownChords() { return viewAsUser ? (viewAsData.knownChords || []) : knownChords; }
@@ -11473,7 +11478,7 @@ async function approveSuggestion_(id) {
     const thanks = partial
       ? `Thank you! Part of your suggested fix to "${updated.title}" is now in the app. 🙏${partNote ? '\n' + partNote : ''}`
       : `Thank you! Your suggested fix to "${updated.title}" was approved and is now in the app. 🙏`;
-    if (x.email) api('sendMessage', { text: thanks, target_email: x.email, target_name: x.name || x.email }).catch(() => {});
+    if (x.email) api('sendMessage', { text: thanks, target_email: x.email, target_name: x.name || x.email, archive_after: true }).catch(() => {});
     showToast(partial ? 'Selected changes applied ✓' : 'Approved and applied ✓');
     loadSuggestions_();
   } catch (err) { alert(err.message); }
@@ -11493,7 +11498,7 @@ async function markSuggestionDone_(id) {
   try {
     await api('decideSuggestion', { id, status: 'approved', admin_note: 'Fixed by hand' });
     const song = songs.find(s => s.id === x.song_id);
-    if (x.email) api('sendMessage', { text: `Thank you! Your suggested fix${song ? ` to "${song.title}"` : ''} was made in the app. 🙏`, target_email: x.email, target_name: x.name || x.email }).catch(() => {});
+    if (x.email) api('sendMessage', { text: `Thank you! Your suggested fix${song ? ` to "${song.title}"` : ''} was made in the app. 🙏`, target_email: x.email, target_name: x.name || x.email, archive_after: true }).catch(() => {});
     showToast('Marked done ✓'); loadSuggestions_();
   } catch (err) { alert(err.message); }
 }
