@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JGC song page preview</title>
+<style>
+  :root{
+    /* same colors as the app */
+    --teal:#4a9b9b; --teal-dark:#3d8484; --teal-soft:rgba(74,155,155,.12);
+    --chord:#c0392b; --text:#222; --muted:#666; --border:#e2e5e8;
+    --bg:#f5f6f7; --card:#fff; --dock:#24393b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#dfe5e8;color:var(--text);}
+  /* preview chrome */
+  .pv-bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--border);font-size:13px;}
+  .pv-bar b{margin-right:4px}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden}
+  .seg button{border:0;background:#fff;padding:6px 14px;font:inherit;cursor:pointer;color:var(--teal-dark)}
+  .seg button.on{background:var(--teal);color:#fff}
+  .pv-note{color:var(--muted);font-size:12px;width:100%;text-align:center}
+  .stage{display:flex;justify-content:center;padding:16px}
+  .device{position:relative;overflow:hidden;background:var(--bg);box-shadow:0 8px 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+  .device.phone{width:390px;max-width:100%;height:780px;border-radius:28px;border:8px solid #1f2a30}
+  .device.desktop{width:100%;max-width:1280px;height:calc(100vh - 110px);min-height:560px;border-radius:10px}
+
+  /* app top bar */
+  .topbar{flex:none;display:flex;align-items:center;gap:14px;height:56px;padding:0 16px;background:var(--teal);color:#fff}
+  .logo{font-weight:800;font-size:18px;white-space:nowrap}
+  .top-search{flex:1;max-width:520px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border-radius:10px;padding:8px 12px;color:#eaf5f5;font-size:14px}
+  .device.phone .top-search{display:none}
+  .topnav{display:flex;gap:4px;margin-left:auto}
+  .topnav span{padding:7px 12px;border-radius:8px;font-size:14px;font-weight:600;opacity:.92}
+  .device.phone .topnav{display:none}
+  .burger{font-size:22px;line-height:1;cursor:default}
+  .device.desktop .burger{display:none}
+
+  .body{flex:1;display:flex;min-height:0}
+  /* left side panel (computer only) */
+  .side{flex:none;width:300px;border-right:1px solid var(--border);background:#fff;display:flex;flex-direction:column;min-height:0}
+  .device.phone .side{display:none}
+  .side-tabs{display:flex;gap:4px;margin:12px;padding:4px;background:var(--bg);border-radius:10px}
+  .side-tabs span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:7px 0;border-radius:8px;color:var(--muted);cursor:pointer}
+  .side-tabs span.on{background:#fff;color:var(--teal-dark);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .side-list{flex:1;overflow:auto;padding:0 10px 10px}
+  .side-item{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:2px}
+  .side-item:hover{background:var(--teal-soft)}
+  .side-item.on{background:var(--teal-soft);box-shadow:inset 3px 0 0 var(--teal)}
+  .side-item .t{font-weight:600;font-size:14px}
+  .side-item .a{font-size:12px;color:var(--muted)}
+  .side-item .k{font-size:12px;font-weight:600;color:var(--teal-dark);align-self:center}
+
+  /* song page */
+  .main{flex:1;position:relative;min-width:0;display:flex;flex-direction:column}
+  .scroll{flex:1;overflow:auto;scroll-behavior:auto}
+  .song{max-width:760px;margin:0 auto;padding:18px 18px 140px}
+  .song-head{display:flex;align-items:flex-start;gap:10px}
+  .nav-btn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:#fff;display:grid;place-items:center;color:var(--teal-dark);cursor:pointer;font-size:16px}
+  .titles{flex:1;min-width:0;text-align:center}
+  .titles h1{margin:0;font-size:24px;line-height:1.2}
+  .titles .he{font-size:14px;color:var(--muted);margin-top:2px}
+  .titles .by{font-size:14px;color:var(--teal-dark);margin-top:2px}
+  .icons{display:flex;justify-content:center;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+  .ic{width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:#fff;display:grid;place-items:center;color:var(--teal-dark);cursor:pointer;position:relative}
+  .ic svg{width:20px;height:20px}
+  .ic.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  /* Phone: no labels, the buttons share the full width */
+  .device.phone .icons{flex-wrap:nowrap;gap:8px;margin:14px 0 0}
+  .device.phone .ic{flex:1;width:auto;height:44px}
+  .device.phone .ic .tip{display:none}
+  .device.phone .controls{margin-top:12px}
+  .ic .tip{position:absolute;top:46px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:26px 0 10px}
+  .ctl{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:3px;font-size:13px}
+  .ctl .lab{padding:0 8px;color:var(--muted);font-size:12px}
+  .ctl button{border:0;background:transparent;min-width:32px;height:32px;border-radius:9px;font:inherit;font-weight:700;color:var(--teal-dark);cursor:pointer}
+  .ctl button:hover{background:var(--teal-soft)}
+  .ctl .val{min-width:34px;text-align:center;font-weight:700}
+  .ctl .val.key{color:var(--teal-dark)}
+  .ctl.toggle button.on{background:var(--teal);color:#fff}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0 16px}
+  .chip{border:1px solid var(--border);color:var(--chord);background:#fff;border-radius:20px;padding:5px 12px;font-weight:600;font-size:13px}
+  .chart{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 16px;font-family:"Courier New",monospace;font-size:calc(15px + var(--step,0px));line-height:1.35;direction:rtl;text-align:right}
+  .chart .c{color:var(--chord);font-weight:700;white-space:pre;direction:ltr;text-align:right}
+  .chart .l{white-space:pre;margin-bottom:6px}
+  .chart .gap{height:14px}
+  .chart.no-chords .c{display:none}
+  .end{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
+
+  /* floating autoscroll pill */
+  .pill{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;display:flex;align-items:center;gap:2px;background:var(--dock);color:#fff;border-radius:999px;padding:5px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:5;transition:bottom .2s}
+  .pill button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:14px;height:38px;padding:0 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .pill .go{background:var(--teal)}
+  .pill .sp{display:none;align-items:center;gap:2px}
+  .pill.playing .sp{display:flex}
+  .pill .sp button{padding:0;width:34px;font-size:18px}
+  .pill .spv{font-size:13px;min-width:44px;text-align:center;color:#cfe6e6}
+  .pill.collapsed .sp,.pill.collapsed .go-label{display:none}
+
+  /* YouTube dock */
+  .dock{position:absolute;left:0;right:0;bottom:0;background:var(--dock);color:#fff;display:none;align-items:center;gap:12px;padding:10px 12px;z-index:6;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+  .dock.show{display:flex}
+  .player{flex:none;width:356px;height:200px;background:#000;border-radius:8px;display:grid;place-items:center;color:#9fb3bb;font-size:12px;text-align:center;position:relative;overflow:hidden}
+  .device.phone .player{width:200px}
+  .player .pl{width:54px;height:38px;border-radius:10px;background:#e62117;display:grid;place-items:center;margin:0 auto 8px;cursor:pointer}
+  .player .pl svg{width:20px;height:20px;fill:#fff}
+  .player .bar{position:absolute;left:0;bottom:0;height:3px;background:#e62117;width:0}
+  .dock-info{flex:1;min-width:0}
+  .dock-info .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dock-info .s{font-size:12px;color:#9fb3bb;margin-top:2px}
+  .dock-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .device.phone .dock{align-items:flex-start}
+  .device.phone .dock-btns{flex-direction:column}
+  .db{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;height:34px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .dock.mini{padding:6px 12px}
+  .dock.mini .player{display:none}
+  .dock.mini .dock-info .s{display:none}
+  .device.phone .dock.mini .dock-btns{flex-direction:row}
+</style>
+</head>
+<body>
+<div class="pv-bar">
+  <b>Preview as:</b>
+  <div class="seg"><button id="vPhone" class="on" onclick="setView('phone')">Phone</button><button id="vDesk" onclick="setView('desktop')">Computer</button></div>
+  <div class="pv-note">Try it: tap the video button (middle icon) - the real video opens at the bottom and starts playing; start Auto-scroll, change speed, minimize/close the video. Nothing here changes your app.</div>
+</div>
+<div class="stage">
+  <div class="device phone" id="dev">
+    <div class="topbar">
+      <span class="burger">☰</span>
+      <span class="logo">JGC App</span>
+      <div class="top-search">⌕ <span>Search songs, artists, lyrics…</span></div>
+      <div class="topnav"><span>Songs</span><span>Browse</span><span>Playlists</span><span>Contact</span></div>
+    </div>
+    <div class="body">
+      <aside class="side">
+        <div class="side-tabs"><span class="on">All songs</span><span>Favorites</span><span>Playlists</span></div>
+        <div class="side-list" id="sideList"></div>
+      </aside>
+      <div class="main">
+        <div class="scroll" id="scroll">
+          <div class="song">
+            <div class="song-head">
+              <span class="nav-btn">‹</span>
+              <div class="titles">
+                <h1>Hinei Ma Tov</h1>
+                <div class="he">הנה מה טוב</div>
+                <div class="by">Traditional</div>
+              </div>
+              <span class="nav-btn">›</span>
+            </div>
+            <div class="icons">
+              <span class="ic" id="favBtn" onclick="this.classList.toggle('on')" title="Favorite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="tip">Favorite</span></span>
+              <span class="ic" title="Add to playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h12M3 12h12M3 18h8M18 14v6M15 17h6"/></svg><span class="tip">Playlist</span></span>
+              <span class="ic yt" id="ytBtn" onclick="toggleDock()" title="Play the YouTube video"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.7 3-5.7 3z"/></svg><span class="tip">Video</span></span>
+              <span class="ic" title="Suggest a fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="tip">Suggest fix</span></span>
+              <span class="ic" title="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg><span class="tip">Print</span></span>
+            </div>
+            <div class="controls">
+              <div class="ctl"><span class="lab">Capo</span><button onclick="capo(-1)">−</button><span class="val" id="capoV">2</span><button onclick="capo(1)">+</button></div>
+              <div class="ctl"><span class="lab">Key</span><button onclick="tr(-1)">−</button><span class="val key" id="keyV">Am</span><button onclick="tr(1)">+</button></div>
+              <div class="ctl"><button onclick="font(-1)">A−</button><button onclick="font(1)">A+</button></div>
+              <div class="ctl toggle"><button id="chBtn" class="on" onclick="toggleChords()">Chords</button></div>
+            </div>
+            <div class="chips" id="chips"></div>
+            <div class="chart" id="chart"></div>
+            <div class="end">— end of song —</div>
+          </div>
+        </div>
+        <div class="pill" id="pill">
+          <button class="go" id="goBtn" onclick="togglePlay()">▶ <span class="go-label">Auto-scroll</span></button>
+          <div class="sp"><button onclick="speed(-1)">−</button><span class="spv" id="spV">1.0x</span><button onclick="speed(1)">+</button></div>
+          <button onclick="toggleCollapse()" title="Make smaller" id="colBtn" style="padding:0 10px;font-size:13px;opacity:.75">–</button>
+        </div>
+        <div class="dock" id="dock">
+          <div class="player" id="player"></div>
+          <div class="dock-info"><div class="t">Hinei Ma Tov</div><div class="s" id="vstate">Traditional</div></div>
+          <div class="dock-btns">
+            <a class="db" style="display:inline-flex;align-items:center;text-decoration:none" href="https://www.youtube.com/watch?v=wQTpIEs6HSo" target="_blank" rel="noopener" title="Open on YouTube">YouTube ↗</a>
+            <button class="db" id="miniBtn" onclick="toggleMini()">▾ Minimize</button>
+            <button class="db" onclick="closeDock()">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// Sample chart: Tehillim 133 (traditional text), chords for illustration only.
+const VERSES = [
+  ['Am        Dm       Am', 'הִנֵּה מַה טּוֹב וּמַה נָּעִים'],
+  ['Dm        E        Am', 'שֶׁבֶת אַחִים גַּם יָחַד'],
+  ['Am        Dm       Am', 'הִנֵּה מַה טּוֹב וּמַה נָּעִים'],
+  ['Dm        E        Am', 'שֶׁבֶת אַחִים גַּם יָחַד'],
+  null,
+  ['F         G        C', 'כַּשֶּׁמֶן הַטּוֹב עַל הָרֹאשׁ'],
+  ['Dm        E        Am', 'יֹרֵד עַל הַזָּקָן זְקַן אַהֲרֹן'],
+  ['F         G        C', 'כְּטַל חֶרְמוֹן שֶׁיֹּרֵד'],
+  ['Dm        E        Am', 'עַל הַרְרֵי צִיּוֹן'],
+  null,
+];
+const NOTES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+let semis = 0, capoN = 2, step = 0;
+function trChord(c){ return c.replace(/[A-G](#|b)?/g, m => { let i = NOTES.indexOf(m); if (i < 0) i = NOTES.indexOf({ 'Db':'C#','D#':'Eb','Gb':'F#','G#':'Ab','A#':'Bb' }[m]); return NOTES[(i + semis + 120) % 12]; }); }
+function render(){
+  let h = '';
+  for (let r = 0; r < 4; r++) VERSES.forEach(v => { h += v ? `<div class="c">${trChord(v[0])}</div><div class="l">${v[1]}</div>` : '<div class="gap"></div>'; });
+  document.getElementById('chart').innerHTML = h;
+  document.getElementById('keyV').textContent = trChord('Am');
+  document.getElementById('chips').innerHTML = ['Am','Dm','E','F','G','C'].map(c => `<span class="chip">${trChord(c)}</span>`).join('');
+  document.getElementById('chart').style.setProperty('--step', step + 'px');
+}
+function tr(d){ semis += d; render(); }
+function capo(d){ capoN = Math.max(0, Math.min(11, capoN + d)); semis -= d; document.getElementById('capoV').textContent = capoN; render(); }
+function font(d){ step = Math.max(-4, Math.min(8, step + d)); render(); }
+function toggleChords(){ const b = document.getElementById('chBtn'); b.classList.toggle('on'); document.getElementById('chart').classList.toggle('no-chords', !b.classList.contains('on')); }
+
+// Side list (computer only)
+document.getElementById('sideList').innerHTML = [['Hinei Ma Tov','Traditional','Am',1],['Acheinu','Avraham Fried','Cm'],['Ani Maamin','Traditional','Dm'],['Am Yisrael Chai','Shlomo Carlebach','G'],['Esa Einai','Shlomo Carlebach','Em'],['Lecha Dodi','Traditional','Am'],['Od Yishama','Shlomo Carlebach','D'],['Shalom Aleichem','Traditional','C'],['Tov Lehodos','Traditional','Gm'],['Vezakeini','Traditional','Am'],['Yedid Nefesh','Traditional','Dm'],['Mizmor LeDavid','Traditional','Em']]
+  .map(([t,a,k,on]) => `<div class="side-item${on ? ' on' : ''}"><div><div class="t">${t}</div><div class="a">${a}</div></div><span class="k">${k}</span></div>`).join('');
+
+// Auto-scroll (does not move when the video opens or closes)
+const sc = document.getElementById('scroll');
+let playing = false, spd = 1.0, raf = null, last = 0, acc = 0;
+function tick(t){
+  if (!playing) return;
+  const dt = last ? (t - last) / 1000 : 0; last = t;
+  acc += dt * 22 * spd;
+  if (acc >= 1) { const px = Math.floor(acc); acc -= px; sc.scrollTop += px; }
+  if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) { togglePlay(); return; }
+  raf = requestAnimationFrame(tick);
+}
+function togglePlay(){
+  playing = !playing; last = 0;
+  const pill = document.getElementById('pill');
+  pill.classList.toggle('playing', playing);
+  document.getElementById('goBtn').innerHTML = playing ? '❚❚ <span class="go-label">Pause</span>' : '▶ <span class="go-label">Auto-scroll</span>';
+  if (playing) raf = requestAnimationFrame(tick); else cancelAnimationFrame(raf);
+}
+function speed(d){ spd = Math.max(0.2, Math.min(4, Math.round((spd + d * 0.2) * 10) / 10)); document.getElementById('spV').textContent = spd.toFixed(1) + 'x'; }
+function toggleCollapse(){ const p = document.getElementById('pill'); p.classList.toggle('collapsed'); document.getElementById('colBtn').textContent = p.classList.contains('collapsed') ? '⋯' : '–'; }
+
+// YouTube dock - the real player. Opening it starts the video (the tap counts
+// as permission to play with sound); Minimize pauses it; ✕ removes it.
+const VIDEO_ID = 'wQTpIEs6HSo'; // "Hinei Ma Tov - Traditional" from the app's catalog
+function ytCmd(func){ const f = document.querySelector('#player iframe'); if (f) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); }
+function placePill(){
+  const dock = document.getElementById('dock');
+  const h = dock.classList.contains('show') ? dock.offsetHeight : 0;
+  document.getElementById('pill').style.bottom = (h + 14) + 'px';
+  // room at the end of the song so the last lines are never hidden - the
+  // place you're reading doesn't move.
+  document.querySelector('.song').style.paddingBottom = (h + 110) + 'px';
+}
+function toggleDock(){ document.getElementById('dock').classList.contains('show') ? closeDock() : openDock(); }
+function openDock(){
+  const d = document.getElementById('dock'); d.classList.add('show'); d.classList.remove('mini');
+  document.getElementById('miniBtn').textContent = '▾ Minimize'; document.getElementById('ytBtn').classList.add('on');
+  const p = document.getElementById('player');
+  if (!p.querySelector('iframe')) p.innerHTML = `<iframe width="100%" height="100%" style="border:0;display:block" src="https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&playsinline=1&enablejsapi=1&rel=0${location.protocol.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : ''}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube video"></iframe>`;
+  else ytCmd('playVideo');
+  if (!location.protocol.startsWith('http')) document.getElementById('vstate').textContent = 'YouTube only plays from a website - open this from jgcapp.org/preview.html';
+  placePill();
+}
+function closeDock(){ document.getElementById('player').innerHTML = ''; document.getElementById('dock').classList.remove('show'); document.getElementById('ytBtn').classList.remove('on'); placePill(); }
+function toggleMini(){
+  const d = document.getElementById('dock');
+  if (d.classList.contains('mini')) { d.classList.remove('mini'); document.getElementById('miniBtn').textContent = '▾ Minimize'; ytCmd('playVideo'); }
+  else { ytCmd('pauseVideo'); d.classList.add('mini'); document.getElementById('miniBtn').textContent = '▴ Show video'; }
+  placePill();
+}
+function setView(v){
+  document.getElementById('dev').className = 'device ' + v;
+  document.getElementById('vPhone').classList.toggle('on', v === 'phone');
+  document.getElementById('vDesk').classList.toggle('on', v === 'desktop');
+  placePill();
+}
+render();
+if (window.innerWidth > 1000) setView('desktop');
+</script>
+</body>
+</html>
