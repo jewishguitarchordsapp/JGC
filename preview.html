@@ -65,10 +65,15 @@
   .ic{width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:#fff;display:grid;place-items:center;color:var(--teal-dark);cursor:pointer;position:relative}
   .ic svg{width:20px;height:20px}
   .ic.on{background:var(--teal);border-color:var(--teal);color:#fff}
-  /* Phone: no labels, the buttons share the full width */
-  .device.phone .icons{flex-wrap:nowrap;gap:8px;margin:14px 0 0}
-  .device.phone .ic{flex:1;width:auto;height:44px}
-  .device.phone .ic .tip{display:none}
+  .song-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .navs{display:flex;gap:6px}
+  .song-top .icons{margin:0;gap:2px;flex-wrap:nowrap}
+  .song-top .ic{width:38px;height:38px;border:0;background:transparent;border-radius:10px}
+  .song-top .ic:hover{background:var(--teal-soft)}
+  .song-top .ic svg{width:19px;height:19px}
+  .song-top .ic .tip{display:none}
+  .song-top .ic.on{background:var(--teal);color:#fff}
+  .titles{margin-bottom:4px}
   .device.phone .controls{margin-top:12px}
   .ic .tip{position:absolute;top:46px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap}
   .controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:26px 0 10px}
@@ -79,6 +84,45 @@
   .ctl .val{min-width:34px;text-align:center;font-weight:700}
   .ctl .val.key{color:var(--teal-dark)}
   .ctl.toggle button.on{background:var(--teal);color:#fff}
+  .keyctl{flex:1;max-width:330px}
+  .keyctl>button:not(.mid){font-size:20px;width:40px}
+  .keyctl .mid{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;height:36px}
+  .keyctl .kv{font-size:17px;color:var(--teal-dark)}
+  .keyctl .kc{font-size:12px;font-weight:600;color:var(--muted)}
+  .keyctl .car{font-size:11px;color:var(--muted)}
+  .ctl .aa{font-size:16px;padding:0 14px}
+  .device.phone .controls{flex-wrap:nowrap}
+  /* bottom sheets */
+  .sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.28);z-index:20;display:none}
+  .sheet-bg.show{display:block}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:8px 18px 22px;z-index:21;transform:translateY(105%);transition:transform .22s ease;max-width:560px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+  .sheet.show{transform:none}
+  .sheet .grab{width:38px;height:4px;border-radius:2px;background:#d5dadc;margin:0 auto 10px}
+  .sheet h3{margin:0 0 10px;font-size:16px}
+  .srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--border)}
+  .srow:first-of-type{border-top:0}
+  .srow .lab{font-size:14px;font-weight:600}
+  .srow .sub{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+  .step{display:inline-flex;align-items:center;gap:4px}
+  .step button{width:34px;height:34px;border-radius:9px;border:1px solid #d7dcdd;background:#fff;color:var(--teal-dark);font-size:17px;font-weight:700;cursor:pointer}
+  .step .v{min-width:40px;text-align:center;font-weight:700}
+  .tog{width:46px;height:28px;border-radius:999px;background:#d5dadc;position:relative;cursor:pointer;flex:none;border:0}
+  .tog::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+  .tog.on{background:var(--teal)}
+  .tog.on::after{left:21px}
+  .slink{font-size:12.5px;color:var(--teal-dark);text-decoration:underline;cursor:pointer;margin-left:6px}
+  .sbtn{border:1px solid var(--teal);color:var(--teal-dark);background:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+  .chart.bold .l{font-weight:700}
+  [hidden]{display:none !important}
+  .diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+  .muted-lab{font-size:12.5px;color:var(--muted);font-weight:600}
+  .seg.inst button{padding:4px 10px;font-size:12px}
+  .diags{display:flex;gap:8px;overflow-x:auto;padding:8px;background:#fff;border:1px solid var(--border);border-radius:14px;margin-bottom:14px;scrollbar-width:thin}
+  .diags .chord-diagram-pop{flex:none;min-width:70px;padding:2px 4px}
+  .diags svg{max-width:84px;height:auto}
+  .chord-diagram-pop{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .chord-diagram-name{font-weight:700;font-size:13px;color:var(--chord)}
+  .chord-diagram-note{font-size:10px;color:var(--muted);text-align:center;max-width:90px;line-height:1.3;margin-top:2px}
   .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0 16px}
   .chip{border:1px solid var(--border);color:var(--chord);background:#fff;border-radius:20px;padding:5px 12px;font-weight:600;font-size:13px}
   .chart{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 16px;font-family:"Courier New",monospace;font-size:calc(15px + var(--step,0px));line-height:1.35;direction:rtl;text-align:right}
@@ -101,7 +145,8 @@
   /* YouTube dock */
   .dock{position:absolute;left:0;right:0;bottom:0;background:var(--dock);color:#fff;display:none;align-items:center;gap:12px;padding:10px 12px;z-index:6;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
   .dock.show{display:flex}
-  .player{flex:none;width:128px;height:72px;background:#000;border-radius:8px;display:grid;place-items:center;color:#9fb3bb;font-size:12px;text-align:center;position:relative;overflow:hidden}
+  .player{flex:none;width:128px;height:72px;background:#000;border-radius:8px;position:relative;overflow:hidden;display:block}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
   /* Small on purpose (people come for the sound) - below YouTube's suggested 200 x 200. */
   .player .pl{width:54px;height:38px;border-radius:10px;background:#e62117;display:grid;place-items:center;margin:0 auto 8px;cursor:pointer}
   .player .pl svg{width:20px;height:20px;fill:#fff}
@@ -123,7 +168,7 @@
 <div class="pv-bar">
   <b>Preview as:</b>
   <div class="seg"><button id="vPhone" class="on" onclick="setView('phone')">Phone</button><button id="vDesk" onclick="setView('desktop')">Computer</button></div>
-  <div class="pv-note">Try it: tap the video button (middle icon) - the real video opens at the bottom and starts playing; start Auto-scroll, change speed, close the video with ✕. Nothing here changes your app.</div>
+  <div class="pv-note">Try it: the small icons at the top (video = ▶), Guitar/Ukulele/Piano, the key control (tap the middle for Key &amp; capo), Aa for text, and Auto-scroll with ⋯ for its options. Nothing here changes your app.</div>
 </div>
 <div class="stage">
   <div class="device phone" id="dev">
@@ -141,37 +186,59 @@
       <div class="main">
         <div class="scroll" id="scroll">
           <div class="song">
-            <div class="song-head">
-              <span class="nav-btn">‹</span>
-              <div class="titles">
-                <h1>Hinei Ma Tov</h1>
-                <div class="he">הנה מה טוב</div>
-                <div class="by">Traditional</div>
-              </div>
-              <span class="nav-btn">›</span>
-            </div>
-            <div class="icons">
+            <div class="song-top">
+              <div class="navs"><span class="nav-btn">‹</span><span class="nav-btn">›</span></div>
+              <div class="icons">
               <span class="ic" id="favBtn" onclick="this.classList.toggle('on')" title="Favorite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="tip">Favorite</span></span>
               <span class="ic" title="Add to playlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h12M3 12h12M3 18h8M18 14v6M15 17h6"/></svg><span class="tip">Playlist</span></span>
               <span class="ic yt" id="ytBtn" onclick="toggleDock()" title="Play the YouTube video"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.7 3-5.7 3z"/></svg><span class="tip">Video</span></span>
               <span class="ic" title="Suggest a fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="tip">Suggest fix</span></span>
               <span class="ic" title="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg><span class="tip">Print</span></span>
             </div>
-            <div class="controls">
-              <div class="ctl"><span class="lab">Capo</span><button onclick="capo(-1)">−</button><span class="val" id="capoV">2</span><button onclick="capo(1)">+</button></div>
-              <div class="ctl"><span class="lab">Key</span><button onclick="tr(-1)">−</button><span class="val key" id="keyV">Am</span><button onclick="tr(1)">+</button></div>
-              <div class="ctl"><button onclick="font(-1)">A−</button><button onclick="font(1)">A+</button></div>
-              <div class="ctl toggle"><button id="chBtn" class="on" onclick="toggleChords()">Chords</button></div>
             </div>
-            <div class="chips" id="chips"></div>
+            <div class="titles">
+              <h1>Hinei Ma Tov</h1>
+              <div class="he">הנה מה טוב</div>
+              <div class="by">Traditional</div>
+            </div>
+            <div class="controls">
+              <div class="ctl keyctl"><button onclick="tr(-1)" title="Lower key">−</button><button class="mid" onclick="openSheet('keySheet')" title="Key &amp; capo"><span class="kv" id="keyV">Bm</span><span class="kc" id="keyCapo">capo 2</span><span class="lk" id="keyLock" hidden>🔒</span> <span class="car">▾</span></button><button onclick="tr(1)" title="Raise key">+</button></div>
+              <div class="ctl"><button class="aa" onclick="openSheet('textSheet')" title="Text size, bold, show chords">Aa</button></div>
+            </div>
+            <div class="diag-head"><span class="muted-lab">Chords in this song</span>
+              <div class="seg inst"><button class="on" data-i="guitar" onclick="setInst('guitar')">Guitar</button><button data-i="ukulele" onclick="setInst('ukulele')">Ukulele</button><button data-i="piano" onclick="setInst('piano')">Piano</button><button data-i="off" onclick="setInst('off')" title="Hide diagrams">Names</button></div></div>
+            <div class="diags" id="diags"></div>
+            <div class="chips" id="chips" hidden></div>
             <div class="chart" id="chart"></div>
             <div class="end">— end of song —</div>
           </div>
         </div>
         <div class="pill" id="pill">
           <button class="go" id="goBtn" onclick="togglePlay()">▶ <span class="go-label">Auto-scroll</span></button>
-          <div class="sp"><button onclick="speed(-1)">−</button><span class="spv" id="spV">1.0x</span><button onclick="speed(1)">+</button></div>
-          <button onclick="toggleCollapse()" title="Make smaller" id="colBtn" style="padding:0 10px;font-size:13px;opacity:.75">–</button>
+          <div class="sp"><button onclick="speed(-1)">−</button><span class="spv" id="spV">Speed 5</span><button onclick="speed(1)">+</button></div>
+          <button onclick="openSheet('playSheet')" title="Auto-scroll options" style="padding:0 12px;font-size:17px;letter-spacing:1px">⋯</button>
+        </div>
+        <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+        <div class="sheet" id="keySheet">
+          <div class="grab"></div><h3>Key &amp; capo</h3>
+          <div class="srow"><span class="lab">Key<span class="sub">Sing it higher or lower</span></span><span class="step"><button onclick="tr(-1)">−</button><span class="v" id="sKey">Bm</span><button onclick="tr(1)">+</button></span></div>
+          <div class="srow"><span class="lab">Always open in this key 🔒<span class="sub">Keeps your key for this song next time</span></span><button class="tog" id="lockTog" onclick="toggleLock()"></button></div>
+          <div class="srow"><span class="lab">Capo<span class="sub">Same sound - easier or different chord shapes <span class="slink" onclick="setCapo(2)">original: 2</span> <span class="slink" onclick="setCapo(0)">no capo</span></span></span><span class="step"><button onclick="capo(-1)">−</button><span class="v" id="sCapo">2</span><button onclick="capo(1)">+</button></span></div>
+          <div class="srow"><span class="lab">My capo<span class="sub">Just a note for you - the chords don't change</span></span><span class="step"><button onclick="myCapo(-1)">−</button><span class="v" id="sMy">–</span><button onclick="myCapo(1)">+</button></span></div>
+        </div>
+        <div class="sheet" id="textSheet">
+          <div class="grab"></div><h3>Text</h3>
+          <div class="srow"><span class="lab">Text size</span><span class="step"><button onclick="font(-1)">A−</button><span class="v" id="sSize">0</span><button onclick="font(1)">A+</button></span></div>
+          <div class="srow"><span class="lab">Bold lyrics</span><button class="tog" id="boldTog" onclick="toggleBold()"></button></div>
+          <div class="srow"><span class="lab">Show chords<span class="sub">Off = lyrics only</span></span><button class="tog on" id="chTog" onclick="toggleChords()"></button></div>
+        </div>
+        <div class="sheet" id="playSheet">
+          <div class="grab"></div><h3>Auto-scroll</h3>
+          <div class="srow"><span class="lab">Speed</span><span class="step"><button onclick="speed(-1)">−</button><span class="v" id="sSpd">5</span><button onclick="speed(1)">+</button></span></div>
+          <div class="srow"><span class="lab">Wait 5 seconds before starting</span><button class="tog" onclick="this.classList.toggle('on')"></button></div>
+          
+          <div class="srow"><span class="lab">Record yourself playing</span><button class="sbtn">● Record</button></div>
+          <div class="srow"><span class="lab">Make the button smaller</span><button class="tog" id="colTog" onclick="toggleCollapse();this.classList.toggle('on')"></button></div>
         </div>
         <div class="dock" id="dock">
           <div class="player" id="player"></div>
@@ -200,20 +267,412 @@ const VERSES = [
   null,
 ];
 const NOTES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
-let semis = 0, capoN = 2, step = 0;
-function trChord(c){ return c.replace(/[A-G](#|b)?/g, m => { let i = NOTES.indexOf(m); if (i < 0) i = NOTES.indexOf({ 'Db':'C#','D#':'Eb','Gb':'F#','G#':'Ab','A#':'Bb' }[m]); return NOTES[(i + semis + 120) % 12]; }); }
+// ---- the app's own chord-diagram code (guitar / ukulele / piano) ----
+function escapeHtml(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function transposeChord(c, n){ return shiftChord(c, n); }
+function isHtmlChordFormat(){ return false; }
+const NOTES_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NOTES_FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+function noteIndex(note) { let i = NOTES_SHARP.indexOf(note); if (i >= 0) return i; return NOTES_FLAT.indexOf(note); }
+function formatChordSymbol(chord) {
+  if (!chord) return chord;
+  const m = String(chord).match(/^([A-Ga-g])(#|b)?(.*)$/);
+  if (!m) return chord;
+  let [, root, acc, rest] = m;
+  root = root.toUpperCase() + (acc === 'b' ? '♭' : (acc || ''));
+  rest = rest.replace(/\/([A-Ga-g])(#|b)?/, (full, bassNote, bassAcc) =>
+    '/' + bassNote.toUpperCase() + (bassAcc === 'b' ? '♭' : (bassAcc || '')));
+  rest = rest.replace(/b(\d)/g, '♭$1');
+  return root + rest;
+}
+
+const OPEN_CHORD_SHAPES = {
+  'C_major':  [-1,3,2,0,1,0],
+  'C_dom7':   [-1,3,2,3,1,0],
+  'C_maj7':   [-1,3,2,0,0,0],
+  'D_major':  [-1,-1,0,2,3,2],
+  'D_minor':  [-1,-1,0,2,3,1],
+  'D_dom7':   [-1,-1,0,2,1,2],
+  'D_maj7':   [-1,-1,0,2,2,2],
+  'D_min7':   [-1,-1,0,2,1,1],
+  'E_major':  [0,2,2,1,0,0],
+  'E_minor':  [0,2,2,0,0,0],
+  'E_dom7':   [0,2,0,1,0,0],
+  'E_maj7':   [0,2,1,1,0,0],
+  'E_min7':   [0,2,0,0,0,0],
+  'A_major':  [-1,0,2,2,2,0],
+  'A_minor':  [-1,0,2,2,1,0],
+  'A_dom7':   [-1,0,2,0,2,0],
+  'A_maj7':   [-1,0,2,1,2,0],
+  'A_min7':   [-1,0,2,0,1,0],
+  'G_major':  [3,2,0,0,0,3],
+  'G_dom7':   [3,2,0,0,0,1],
+  'G_maj7':   [3,2,0,0,0,2],
+};
+
+// Movable templates at their own natural open position (barre fret 0) -
+// each entry doubles as that shape's real open chord (E major/minor/7/m7/
+// maj7/sus4; A major/minor/7/m7/maj7/sus4/sus2), and is shifted up the neck
+// by simple semitone math in computeChordFrets() below for every other root.
+const E_SHAPE_QUALITIES = {
+  major: [0,2,2,1,0,0], minor: [0,2,2,0,0,0], dom7: [0,2,0,1,0,0],
+  min7: [0,2,0,0,0,0], maj7: [0,2,1,1,0,0], sus4: [0,2,2,2,0,0],
+};
+const A_SHAPE_QUALITIES = {
+  major: [-1,0,2,2,2,0], minor: [-1,0,2,2,1,0], dom7: [-1,0,2,0,2,0],
+  min7: [-1,0,2,0,1,0], maj7: [-1,0,2,1,2,0], sus4: [-1,0,2,2,3,0], sus2: [-1,0,2,2,0,0],
+};
+const CHORD_QUALITY_LABELS = { major: '', minor: 'm', dom7: '7', min7: 'm7', maj7: 'maj7', sus2: 'sus2', sus4: 'sus4' };
+
+// Reduces an arbitrary chord-quality suffix (everything after the root,
+// e.g. "m7", "maj9", "dim7", "sus", "add9") down to one of the 7 keys this
+// file actually has shapes for, and flags whether that's the chord's real
+// quality (exact) or the closest simple stand-in for something more
+// specialized this app doesn't have a verified shape for (not exact).
+// Ordered most-specific-pattern-first throughout, since e.g. "maj7" and
+// "m7" both start with "m"-ish text and must be told apart before falling
+// through to the bare-minor/dominant-7 checks.
+function classifyChordQuality(rest) {
+  const s = String(rest || '').toLowerCase().trim();
+  if (/^(maj7|major7|ma7|δ7)/.test(s)) return { key: 'maj7', exact: true };
+  if (/^(maj9|maj11|maj13)/.test(s)) return { key: 'maj7', exact: false };
+  if (/^(m7b5|m7-5|ø|mib5)/.test(s)) return { key: 'min7', exact: false };
+  if (/^(m(in)?maj7)/.test(s)) return { key: 'min7', exact: false };
+  if (/^(m(in)?7)/.test(s)) return { key: 'min7', exact: true };
+  if (/^(m(in)?6)/.test(s)) return { key: 'minor', exact: false };
+  if (/^(m(in)?9|m(in)?11|m(in)?13|madd9)/.test(s)) return { key: 'min7', exact: false };
+  if (/^(m(in)?)(?!aj)/.test(s)) return { key: 'minor', exact: true };
+  if (/^(dim7|dim|°|o\b)/.test(s)) return { key: 'minor', exact: false };
+  if (/^(aug|\+)/.test(s)) return { key: 'major', exact: false };
+  if (/^sus2/.test(s)) return { key: 'sus2', exact: true };
+  if (/^(sus4|sus)/.test(s)) return { key: 'sus4', exact: true };
+  if (/^(6\/9|69|6)/.test(s)) return { key: 'major', exact: false };
+  if (/^(7sus4|7sus)/.test(s)) return { key: 'sus4', exact: false };
+  if (/^7/.test(s)) return { key: 'dom7', exact: (s === '7') };
+  if (/^(9|11|13)/.test(s)) return { key: 'dom7', exact: false };
+  if (/^(add9|add11|2|4)$/.test(s)) return { key: 'major', exact: false };
+  if (s === '' || s === 'maj' || s === 'major') return { key: 'major', exact: true };
+  return { key: 'major', exact: false };
+}
+
+// Shifts the E-shape/A-shape template for `qualityKey` up the neck so its
+// root lands on `rootSemitone` (0=C ... 11=B, matching NOTES_SHARP's
+// indexing) - the exact same interval math every guitarist uses to turn,
+// say, the open-E-shape barre chord into F (root E -> F is 1 semitone, so
+// barre fret 1) or Gm (E-shape minor, root E -> G is 3 semitones, barre
+// fret 3). Returns whichever of the two available shapes lands at the
+// lower (closer to the nut, easier to diagram clearly) barre fret.
+function computeChordFrets(rootSemitone, qualityKey) {
+  const eTpl = E_SHAPE_QUALITIES[qualityKey];
+  const aTpl = A_SHAPE_QUALITIES[qualityKey];
+  const candidates = [];
+  if (eTpl) {
+    const b = ((rootSemitone - 4) % 12 + 12) % 12; // E's own open root = E = semitone 4
+    candidates.push({ shape: 'E', b, frets: eTpl.map(v => v < 0 ? -1 : v + b), barreFrom: 0, barreTo: 5 });
+  }
+  if (aTpl) {
+    const b = ((rootSemitone - 9) % 12 + 12) % 12; // A's own open root = A = semitone 9
+    candidates.push({ shape: 'A', b, frets: aTpl.map(v => v < 0 ? -1 : v + b), barreFrom: 1, barreTo: 5 });
+  }
+  if (!candidates.length) return null;
+  candidates.sort((x, y) => x.b - y.b);
+  return candidates[0];
+}
+
+// chordName is plain text (e.g. "G#7", "Bbm", "C/E") - the same form
+// data-chord carries, never the display-formatted "♭"/<sup> version.
+function chordDiagramData(chordName) {
+  const m = String(chordName || '').match(/^([A-Ga-g])(#|b)?(.*)$/);
+  if (!m) return null;
+  const rootLetter = m[1].toUpperCase();
+  const acc = m[2] || '';
+  const rest = (m[3] || '').replace(/\/[A-Ga-g](#|b)?$/i, ''); // a slash bass note doesn't change the shape shown
+  const rootFull = rootLetter + acc;
+  const rootSemitone = noteIndex(rootFull);
+  if (rootSemitone < 0) return null;
+  const q = classifyChordQuality(rest);
+  const openShape = OPEN_CHORD_SHAPES[rootFull + '_' + q.key];
+  if (openShape) return { frets: openShape, baseFret: 0, barre: null, exact: q.exact, quality: q.key, rootFull };
+  const computed = computeChordFrets(rootSemitone, q.key);
+  if (!computed) return null; // shouldn't happen - every classifyChordQuality key has template coverage in at least one shape
+  return {
+    frets: computed.frets, baseFret: computed.b,
+    barre: computed.b > 0 ? { from: computed.barreFrom, to: computed.barreTo, fret: computed.b } : null,
+    exact: q.exact, quality: q.key, rootFull,
+  };
+}
+
+// A small fretboard SVG: 6 strings x 4 fret cells, muted (✕) / open (○)
+// marks above the nut, filled dots for fretted notes, and a barre bar when
+// the shape needs one. `displayBase` is the fret shown in the TOP cell -
+// fret 1 for an open-position chord (fret 0/open is drawn above the nut,
+// not in a cell), or the barre fret itself for a movable shape (whose
+// barre notes then sit in the top cell, right where the barre bar is).
+function chordDiagramSvg(chordName) {
+  const data = chordDiagramData(chordName);
+  if (!data) return '';
+  const frets = data.frets, b = data.baseFret;
+  const displayBase = b === 0 ? 1 : b;
+  const rows = 4, topY = 16, cellH = 18;
+  const stringX = i => 14 + i * 14.4;
+  let svg = `<svg viewBox="0 0 100 ${topY + rows * cellH + 10}" width="92" xmlns="http://www.w3.org/2000/svg">`;
+  for (let r = 0; r <= rows; r++) {
+    const y = topY + r * cellH;
+    const isNut = (r === 0 && b === 0);
+    svg += `<line x1="${stringX(0)}" y1="${y}" x2="${stringX(5)}" y2="${y}" stroke="#333" stroke-width="${isNut ? 3 : 1}"/>`;
+  }
+  for (let i = 0; i < 6; i++) {
+    svg += `<line x1="${stringX(i)}" y1="${topY}" x2="${stringX(i)}" y2="${topY + rows * cellH}" stroke="#333" stroke-width="1"/>`;
+  }
+  if (b > 0) svg += `<text x="${stringX(0) - 9}" y="${topY + cellH * 0.7}" font-size="11" font-weight="700" fill="#333" text-anchor="end">${b}</text>`;
+  if (data.barre) {
+    const y = topY + cellH / 2;
+    svg += `<line x1="${stringX(data.barre.from)}" y1="${y}" x2="${stringX(data.barre.to)}" y2="${y}" stroke="var(--chord,#c0392b)" stroke-width="7" stroke-linecap="round" opacity="0.85"/>`;
+  }
+  frets.forEach((v, i) => {
+    const x = stringX(i);
+    if (v === -1) svg += `<text x="${x}" y="${topY - 5}" font-size="9" fill="#888" text-anchor="middle">✕</text>`;
+    else if (v === 0) svg += `<circle cx="${x}" cy="${topY - 7}" r="3.2" fill="none" stroke="#333" stroke-width="1.4"/>`;
+    else {
+      const row = v - displayBase;
+      const y = topY + row * cellH + cellH / 2;
+      svg += `<circle cx="${x}" cy="${y}" r="4.6" fill="var(--chord,#c0392b)"/>`;
+    }
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function chordDiagramPopoverHtml(chordName) {
+  const data = chordDiagramData(chordName);
+  const label = formatChordSymbol(chordName);
+  if (!data) return `<div class="chord-diagram-pop"><div class="chord-diagram-name">${escapeHtml(label)}</div><div class="muted" style="font-size:11px;">No diagram available</div></div>`;
+  const svg = chordDiagramSvg(chordName);
+  const note = data.exact ? '' : `<div class="chord-diagram-note">shown as ${escapeHtml(data.rootFull)}${CHORD_QUALITY_LABELS[data.quality] || ''} (closest simple shape)</div>`;
+  return `<div class="chord-diagram-pop"><div class="chord-diagram-name">${escapeHtml(label)}</div>${svg}${note}</div>`;
+}
+
+/* ============================================================
+   CHORD PICTURES FOR UKULELE / PIANO (menu: Display → Chord pictures)
+   Guitar keeps the fretboard diagrams above. Ukulele and piano show the
+   chord that actually SOUNDS: a chart written "Capo 3, G" is a G shape on
+   a capo'd guitar but sounds as B♭, which is what a pianist (or a
+   ukulele player without a capo) needs to play.
+   ============================================================ */
+const NICE_NOTE_NAMES = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+function respellChordNice_(chord) {
+  const m = String(chord || '').match(/^([A-G])(#|b)?(.*)$/);
+  if (!m) return chord;
+  let rest = m[3] || '';
+  rest = rest.replace(/\/([A-G])(#|b)?$/, (f, l, a) => { const i = noteIndex(l + (a || '')); return i < 0 ? f : '/' + NICE_NOTE_NAMES[i]; });
+  const i = noteIndex(m[1] + (m[2] || ''));
+  return (i < 0 ? m[1] + (m[2] || '') : NICE_NOTE_NAMES[i]) + rest;
+}
+// The chord that actually sounds for the chord symbol shown in the chart:
+// shown chords are capo shapes for playerState.capo (see renderDetail), so
+// the real pitch is that many semitones higher.
+function soundingChordFor_(chordName) {
+  // Chanale's call: ukulele/piano pictures show the chord exactly as it's
+  // written in the chart, ignoring capo (explained under the menu setting).
+  const capo = 0;
+  if (!capo) return { chord: chordName, capo: 0 };
+  return { chord: respellChordNice_(transposeChord(chordName, capo)), capo };
+}
+function splitChordName_(chordName) {
+  const m = String(chordName || '').match(/^([A-Ga-g])(#|b)?(.*)$/);
+  if (!m) return null;
+  let rest = m[3] || '', bass = null;
+  const sl = rest.match(/^(.*)\/([A-Ga-g])(#|b)?$/);
+  if (sl) { rest = sl[1]; bass = sl[2].toUpperCase() + (sl[3] || ''); }
+  const root = m[1].toUpperCase() + (m[2] || '');
+  const rootIdx = noteIndex(root);
+  if (rootIdx < 0) return null;
+  return { root, rootIdx, rest, bass, bassIdx: bass ? noteIndex(bass) : -1 };
+}
+
+// ---- piano ---------------------------------------------------------------
+// [pattern, semitone intervals from the root]. Matched against the whole
+// quality text (parentheses removed); first match wins.
+const PIANO_QUALITIES = [
+  [/^(|maj|M|major)$/, [0,4,7]],
+  [/^(m|min|-|minor)$/, [0,3,7]],
+  [/^5$/, [0,7]],
+  [/^7$/, [0,4,7,10]],
+  [/^(maj7|M7|ma7|Δ7|Δ|major7)$/, [0,4,7,11]],
+  [/^(m7|min7|-7)$/, [0,3,7,10]],
+  [/^(mmaj7|mM7|minmaj7|m\(maj7\)|-maj7)$/, [0,3,7,11]],
+  [/^(dim|°|o)$/, [0,3,6]],
+  [/^(dim7|°7|o7)$/, [0,3,6,9]],
+  [/^(m7b5|m7-5|ø|ø7|min7b5)$/, [0,3,6,10]],
+  [/^(aug|\+|\+5|#5)$/, [0,4,8]],
+  [/^(7#5|aug7|\+7|7\+5)$/, [0,4,8,10]],
+  [/^sus2$/, [0,2,7]],
+  [/^(sus4|sus)$/, [0,5,7]],
+  [/^(7sus4|7sus)$/, [0,5,7,10]],
+  [/^6$/, [0,4,7,9]],
+  [/^(m6|min6|-6)$/, [0,3,7,9]],
+  [/^(6\/9|69)$/, [0,4,7,9,14]],
+  [/^9$/, [0,4,7,10,14]],
+  [/^(maj9|M9)$/, [0,4,7,11,14]],
+  [/^(m9|min9|-9)$/, [0,3,7,10,14]],
+  [/^(add9|add2|2)$/, [0,4,7,14]],
+  [/^(madd9|m\(add9\)|madd2)$/, [0,3,7,14]],
+  [/^7b9$/, [0,4,7,10,13]],
+  [/^7#9$/, [0,4,7,10,15]],
+  [/^11$/, [0,7,10,14,17]],
+  [/^(m11|min11)$/, [0,3,7,10,14,17]],
+  [/^13$/, [0,4,7,10,14,21]],
+];
+function pianoChordNotes_(chordName) {
+  const p = splitChordName_(chordName);
+  if (!p) return null;
+  const q = p.rest.replace(/[()]/g, '').trim();
+  let iv = null, exact = true;
+  for (const [re, ivs] of PIANO_QUALITIES) { if (re.test(q) || re.test(p.rest.trim())) { iv = ivs; break; } }
+  if (!iv) { exact = false; iv = /^(m|min|-)(?!aj)/.test(q) ? [0,3,7] : [0,4,7]; }
+  // Spell note names the way the chord would usually be written.
+  const flats = /b/.test(p.root) || p.root === 'F' || (iv[1] === 3 && /^[DGCF]$/.test(p.root)) || (iv[2] === 6 && !/#/.test(p.root));
+  const names = flats ? NOTES_FLAT : NOTES_SHARP;
+  return { ...p, iv, exact, names: iv.map(x => names[(p.rootIdx + x) % 12]), bassName: p.bass ? names[p.bassIdx] : null };
+}
+function pianoDiagramSvg_(info) {
+  // Two octaves starting at C. With a slash bass, the bass note goes in the
+  // lower octave (left hand) and the chord itself in the upper octave.
+  const lo = info.bass ? 12 : 0;
+  const keys = new Set();
+  info.iv.forEach(x => {
+    let k = lo + info.rootIdx + x;
+    while (k > 23) k -= 12;
+    if (k < lo) k += 12;
+    keys.add(k);
+  });
+  const bassKey = info.bass ? info.bassIdx : -1;
+  const W = 9, H = 44, BW = 5.8, BH = 27;
+  const whitePcs = [0,2,4,5,7,9,11], blackPcs = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 }; // black key -> white index it sits before
+  const fill = k => k === bassKey ? 'var(--accent,#2e7d7d)' : (keys.has(k) ? 'var(--chord,#c0392b)' : null);
+  let svg = `<svg viewBox="0 0 ${14 * W + 2} ${H + 2}" width="150" xmlns="http://www.w3.org/2000/svg">`;
+  for (let o = 0; o < 2; o++) whitePcs.forEach((pc, wi) => {
+    const k = o * 12 + pc, x = 1 + (o * 7 + wi) * W, f = fill(k);
+    svg += `<rect x="${x}" y="1" width="${W}" height="${H}" rx="1.5" fill="${f || '#fff'}" stroke="#333" stroke-width="0.8"/>`;
+    if (f) svg += `<circle cx="${x + W / 2}" cy="${H - 6}" r="2.2" fill="#fff"/>`;
+  });
+  for (let o = 0; o < 2; o++) Object.keys(blackPcs).forEach(pcS => {
+    const pc = Number(pcS), k = o * 12 + pc, x = 1 + (o * 7 + blackPcs[pc]) * W - BW / 2, f = fill(k);
+    svg += `<rect x="${x}" y="1" width="${BW}" height="${BH}" rx="1" fill="${f || '#222'}" stroke="#222" stroke-width="0.8"/>`;
+    if (f) svg += `<circle cx="${x + BW / 2}" cy="${BH - 5}" r="1.8" fill="#fff"/>`;
+  });
+  return svg + `</svg>`;
+}
+
+// ---- ukulele (standard G C E A tuning) ------------------------------------
+// Strings left to right: G C E A. Every shape here was checked note-by-note
+// against the chord's notes; other roots are made by sliding one of these
+// up the neck (open strings become a barre), which is how players do it too.
+const UKE_STRING_PCS = [7, 0, 4, 9];
+const UKE_OPEN_SHAPES = {
+  'C_major':[0,0,0,3], 'C_minor':[0,3,3,3], 'C_dom7':[0,0,0,1], 'C_maj7':[0,0,0,2], 'C_min7':[3,3,3,3], 'C_sus2':[0,2,3,3], 'C_sus4':[0,0,1,3],
+  'D_major':[2,2,2,0], 'D_minor':[2,2,1,0], 'D_dom7':[2,2,2,3], 'D_maj7':[2,2,2,4], 'D_min7':[2,2,1,3], 'D_sus2':[2,2,0,0], 'D_sus4':[0,2,3,0],
+  'E_minor':[0,4,3,2], 'E_dom7':[1,2,0,2], 'E_min7':[0,2,0,2],
+  'F_major':[2,0,1,0], 'F_minor':[1,0,1,3], 'F_dom7':[2,3,1,3], 'F_maj7':[2,4,1,3], 'F_min7':[1,3,1,3],
+  'G_major':[0,2,3,2], 'G_minor':[0,2,3,1], 'G_dom7':[0,2,1,2], 'G_maj7':[0,2,2,2], 'G_min7':[0,2,1,1], 'G_sus2':[0,2,3,0], 'G_sus4':[0,2,3,3],
+  'A_major':[2,1,0,0], 'A_minor':[2,0,0,0], 'A_dom7':[0,1,0,0], 'A_maj7':[1,1,0,0], 'A_min7':[0,0,0,0], 'A_sus2':[2,4,5,2], 'A_sus4':[2,2,0,0],
+};
+const UKE_QUALITY_IVS = { major:[0,4,7], minor:[0,3,7], dom7:[0,4,7,10], maj7:[0,4,7,11], min7:[0,3,7,10], sus2:[0,2,7], sus4:[0,5,7] };
+function ukeShapeFor_(rootIdx, qKey) {
+  let best = null;
+  Object.keys(UKE_OPEN_SHAPES).forEach(k => {
+    const [r, q] = k.split('_');
+    if (q !== qKey) return;
+    const shape = UKE_OPEN_SHAPES[k];
+    const n = ((rootIdx - noteIndex(r)) % 12 + 12) % 12;
+    const frets = shape.map(v => v + n);
+    const score = Math.max(...frets) * 10 + n;
+    if (!best || score < best.score) best = { frets, n, template: shape, score };
+  });
+  return best;
+}
+function ukeDiagramSvg_(sh) {
+  const frets = sh.frets, maxF = Math.max(...frets);
+  const base = maxF <= 4 ? 0 : sh.n;           // 0 = drawn from the nut
+  const displayBase = base === 0 ? 1 : base;
+  const rows = Math.max(4, maxF - displayBase + 1), topY = 16, cellH = 17;
+  const sx = i => 18 + i * 21;
+  let svg = `<svg viewBox="0 0 100 ${topY + rows * cellH + 8}" width="84" xmlns="http://www.w3.org/2000/svg">`;
+  for (let r = 0; r <= rows; r++) {
+    const y = topY + r * cellH;
+    svg += `<line x1="${sx(0)}" y1="${y}" x2="${sx(3)}" y2="${y}" stroke="#333" stroke-width="${r === 0 && base === 0 ? 3 : 1}"/>`;
+  }
+  for (let i = 0; i < 4; i++) svg += `<line x1="${sx(i)}" y1="${topY}" x2="${sx(i)}" y2="${topY + rows * cellH}" stroke="#333" stroke-width="1"/>`;
+  if (base > 0) svg += `<text x="${sx(0) - 8}" y="${topY + cellH * 0.7}" font-size="11" font-weight="700" fill="#333" text-anchor="end">${base}</text>`;
+  const zeros = sh.template.map((v, i) => v === 0 ? i : -1).filter(i => i >= 0);
+  if (base > 0 && sh.n > 0 && zeros.length >= 2) {
+    const y = topY + (sh.n - displayBase) * cellH + cellH / 2;
+    svg += `<line x1="${sx(zeros[0])}" y1="${y}" x2="${sx(zeros[zeros.length - 1])}" y2="${y}" stroke="var(--chord,#c0392b)" stroke-width="7" stroke-linecap="round" opacity="0.85"/>`;
+  }
+  frets.forEach((v, i) => {
+    if (v === 0) svg += `<circle cx="${sx(i)}" cy="${topY - 7}" r="3.2" fill="none" stroke="#333" stroke-width="1.4"/>`;
+    else svg += `<circle cx="${sx(i)}" cy="${topY + (v - displayBase) * cellH + cellH / 2}" r="4.8" fill="var(--chord,#c0392b)"/>`;
+  });
+  ['G','C','E','A'].forEach((n, i) => { svg += `<text x="${sx(i)}" y="${topY + rows * cellH + 8}" font-size="8" fill="#888" text-anchor="middle">${n}</text>`; });
+  return svg + `</svg>`;
+}
+
+function instrumentChordPopoverHtml_(chordName, instrument) {
+  const snd = soundingChordFor_(chordName);
+  const label = formatChordSymbol(snd.chord);
+  const capoNote = snd.capo ? `<div class="chord-diagram-note">chart shows ${escapeHtml(formatChordSymbol(chordName))} (capo ${snd.capo})</div>` : '';
+  const none = `<div class="chord-diagram-pop"><div class="chord-diagram-name">${escapeHtml(label)}</div><div class="muted" style="font-size:11px;">No diagram available</div>${capoNote}</div>`;
+  if (instrument === 'piano') {
+    const info = pianoChordNotes_(snd.chord);
+    if (!info) return none;
+    const notes = `<div class="chord-diagram-note" style="font-style:normal;">${info.names.map(formatChordSymbol).join(' · ')}${info.bassName ? ` <span style="color:var(--accent)">· bass ${escapeHtml(formatChordSymbol(info.bassName))}</span>` : ''}</div>`;
+    const approx = info.exact ? '' : `<div class="chord-diagram-note">closest simple chord shown</div>`;
+    return `<div class="chord-diagram-pop"><div class="chord-diagram-name">${escapeHtml(label)}</div>${pianoDiagramSvg_(info)}${notes}${approx}${capoNote}</div>`;
+  }
+  const p = splitChordName_(snd.chord);
+  if (!p) return none;
+  const q = classifyChordQuality(p.rest);
+  const sh = ukeShapeFor_(p.rootIdx, q.key);
+  if (!sh) return none;
+  const approx = q.exact ? '' : `<div class="chord-diagram-note">shown as ${escapeHtml(formatChordSymbol(NICE_NOTE_NAMES[p.rootIdx]))}${CHORD_QUALITY_LABELS[q.key] || ''} (closest simple shape)</div>`;
+  return `<div class="chord-diagram-pop"><div class="chord-diagram-name">${escapeHtml(label)}</div>${ukeDiagramSvg_(sh)}${approx}${capoNote}</div>`;
+}
+
+let inst = 'guitar';
+function setInst(k){ inst = k; document.querySelectorAll('.seg.inst button').forEach(b => b.classList.toggle('on', b.dataset.i === k)); render(); }
+// Song is written with capo 2 (Am shapes) = sounds in Bm.
+const SONG_CAPO = 2;
+let transpose = 0, capoN = 2, step = 0, myCapoN = null, locked = false;
+function shiftChord(c, n){ return c.replace(/[A-G](#|b)?/g, m => { let i = NOTES.indexOf(m); if (i < 0) i = NOTES.indexOf({ 'Db':'C#','D#':'Eb','Gb':'F#','G#':'Ab','A#':'Bb' }[m]); return NOTES[(i + n + 120) % 12]; }); }
+function trChord(c){ return shiftChord(c, transpose + SONG_CAPO - capoN); }   // chords to play with this capo
+function soundingKey(){ return shiftChord('Am', SONG_CAPO + transpose); }
 function render(){
   let h = '';
   for (let r = 0; r < 4; r++) VERSES.forEach(v => { h += v ? `<div class="c">${trChord(v[0])}</div><div class="l">${v[1]}</div>` : '<div class="gap"></div>'; });
   document.getElementById('chart').innerHTML = h;
-  document.getElementById('keyV').textContent = trChord('Am');
-  document.getElementById('chips').innerHTML = ['Am','Dm','E','F','G','C'].map(c => `<span class="chip">${trChord(c)}</span>`).join('');
+  const k = soundingKey();
+  document.getElementById('keyV').textContent = k; document.getElementById('sKey').textContent = k;
+  document.getElementById('keyCapo').textContent = capoN ? 'capo ' + capoN : 'no capo';
+  document.getElementById('sCapo').textContent = capoN;
+  document.getElementById('sMy').textContent = myCapoN == null ? '–' : myCapoN;
+  document.getElementById('sSize').textContent = (step > 0 ? '+' : '') + step;
+  document.getElementById('keyLock').hidden = !locked;
+  const used = ['Am','Dm','E','F','G','C'].map(trChord);
+  document.getElementById('chips').innerHTML = used.map(c => `<span class="chip">${formatChordSymbol(c)}</span>`).join('');
+  document.getElementById('diags').innerHTML = inst === 'off' ? '' : used.map(c => inst === 'guitar' ? chordDiagramPopoverHtml(c) : instrumentChordPopoverHtml_(c, inst)).join('');
+  document.getElementById('diags').hidden = inst === 'off'; document.getElementById('chips').hidden = inst !== 'off';
   document.getElementById('chart').style.setProperty('--step', step + 'px');
 }
-function tr(d){ semis += d; render(); }
-function capo(d){ capoN = Math.max(0, Math.min(11, capoN + d)); semis -= d; document.getElementById('capoV').textContent = capoN; render(); }
+function tr(d){ transpose += d; render(); }
+function capo(d){ setCapo(Math.max(0, Math.min(11, capoN + d))); }
+function setCapo(n){ capoN = n; render(); }
+function myCapo(d){ myCapoN = myCapoN == null ? (d > 0 ? 1 : null) : (myCapoN + d < 0 ? null : Math.min(11, myCapoN + d)); render(); }
+function toggleLock(){ locked = !locked; document.getElementById('lockTog').classList.toggle('on', locked); render(); }
 function font(d){ step = Math.max(-4, Math.min(8, step + d)); render(); }
-function toggleChords(){ const b = document.getElementById('chBtn'); b.classList.toggle('on'); document.getElementById('chart').classList.toggle('no-chords', !b.classList.contains('on')); }
+function toggleBold(){ const t = document.getElementById('boldTog'); t.classList.toggle('on'); document.getElementById('chart').classList.toggle('bold', t.classList.contains('on')); }
+function toggleChords(){ const t = document.getElementById('chTog'); t.classList.toggle('on'); document.getElementById('chart').classList.toggle('no-chords', !t.classList.contains('on')); }
+function openSheet(id){ closeSheet(); document.getElementById('sheetBg').classList.add('show'); document.getElementById(id).classList.add('show'); }
+function closeSheet(){ document.getElementById('sheetBg').classList.remove('show'); document.querySelectorAll('.sheet.show').forEach(x => x.classList.remove('show')); }
 
 // Side list (computer only)
 document.getElementById('sideList').innerHTML = [['Hinei Ma Tov','Traditional','Am',1],['Acheinu','Avraham Fried','Cm'],['Ani Maamin','Traditional','Dm'],['Am Yisrael Chai','Shlomo Carlebach','G'],['Esa Einai','Shlomo Carlebach','Em'],['Lecha Dodi','Traditional','Am'],['Od Yishama','Shlomo Carlebach','D'],['Shalom Aleichem','Traditional','C'],['Tov Lehodos','Traditional','Gm'],['Vezakeini','Traditional','Am'],['Yedid Nefesh','Traditional','Dm'],['Mizmor LeDavid','Traditional','Em']]
@@ -237,8 +696,8 @@ function togglePlay(){
   document.getElementById('goBtn').innerHTML = playing ? '❚❚ <span class="go-label">Pause</span>' : '▶ <span class="go-label">Auto-scroll</span>';
   if (playing) raf = requestAnimationFrame(tick); else cancelAnimationFrame(raf);
 }
-function speed(d){ spd = Math.max(0.2, Math.min(4, Math.round((spd + d * 0.2) * 10) / 10)); document.getElementById('spV').textContent = spd.toFixed(1) + 'x'; }
-function toggleCollapse(){ const p = document.getElementById('pill'); p.classList.toggle('collapsed'); document.getElementById('colBtn').textContent = p.classList.contains('collapsed') ? '⋯' : '–'; }
+function speed(d){ spd = Math.max(0.2, Math.min(3, Math.round((spd + d * 0.2) * 10) / 10)); const lvl = Math.round(spd / 0.2); document.getElementById('spV').textContent = 'Speed ' + lvl; document.getElementById('sSpd').textContent = lvl; }
+function toggleCollapse(){ document.getElementById('pill').classList.toggle('collapsed'); }
 
 // YouTube dock - the real player. Opening it starts the video (the tap counts
 // as permission to play with sound); ✕ removes it.
@@ -257,7 +716,7 @@ function openDock(){
   const d = document.getElementById('dock'); d.classList.add('show'); d.classList.remove('mini');
   document.getElementById('ytBtn').classList.add('on');
   const p = document.getElementById('player');
-  if (!p.querySelector('iframe')) p.innerHTML = `<iframe width="100%" height="100%" style="border:0;display:block" src="https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&playsinline=1&enablejsapi=1&rel=0${location.protocol.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : ''}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube video"></iframe>`;
+  if (!p.querySelector('iframe')) p.innerHTML = `<iframe src="https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&playsinline=1&enablejsapi=1&rel=0${location.protocol.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : ''}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube video"></iframe>`;
   else ytCmd('playVideo');
   if (!location.protocol.startsWith('http')) document.getElementById('vstate').textContent = 'YouTube only plays from a website - open this from jgcapp.org/preview.html';
   placePill();
