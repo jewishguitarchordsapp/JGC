@@ -101,6 +101,11 @@
   .fs-bar{height:8px;border-radius:4px;background:rgba(127,127,127,.12);overflow:hidden;}
   .fs-bar span{display:block;height:100%;background:var(--teal);border-radius:4px;}
   .fs-n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
+  .req-hint{font-size:12px;color:var(--teal-dark);margin:-2px 0 5px;}
+  .req-dup{background:#fff7e0;border:1px solid #f0d58a;color:#6b4e00;border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0 2px;line-height:1.45;}
+  .req-dup-badge,.req-inapp-badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;cursor:pointer;font-family:inherit;line-height:1.5;}
+  .req-dup-badge{background:#e8f1ff;border:1px solid #9cbcf0;color:#1d4ea8;}
+  .req-inapp-badge{background:#fff3d6;border:1px solid #e9c46a;color:#8a5a00;}
   .sf-hint{font-size:11px;font-weight:400;color:var(--muted);}
   .sf-sub{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px;}
   .sf-lines{max-height:42vh;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff);padding:4px 0;margin-bottom:8px;}
@@ -1579,6 +1584,8 @@ Object.assign(HE_UI, {
   "Categories (optional)": "קטגוריות (לא חובה)",
   "e.g. Chanukah, Slow": "למשל: חנוכה, איטי",
   "Lyrics (optional)": "מילים (לא חובה)",
+  "Adding the lyrics will likely move your request higher up the list.": "הוספת המילים כנראה תקדם את הבקשה שלכם ברשימה.",
+  "For Hebrew songs, please write the lyrics in Hebrew letters, not transliterated.": "בשירים בעברית, נא לכתוב את המילים באותיות עבריות ולא בתעתיק לאנגלית.",
   "Note (optional)": "הערה (לא חובה)",
   "Before you request, please check:": "לפני ששולחים בקשה, בדקו בבקשה:",
   "(all required)": "(כל הסעיפים חובה)",
@@ -10291,6 +10298,87 @@ function startSongRequest_(title) {
   if (view.name === 'contact' && !viewAsUser) { const pr = pendingRequestOpen; pendingRequestOpen = null; openRequestSongModal(pr.title); return; }
   goTo('contact');
 }
+/* ============================================================
+   SOUND-ALIKE SONG MATCHING - "Kol Haneshama", "Kol Hanshoma" and
+   "כל הנשמה" all become the same consonant key (KLNSM), then keys are
+   compared with a forgiving similarity score, so different spellings and
+   English/Hebrew versions of the same song match.
+   ============================================================ */
+const SND_HE = { 'א': '', 'ב': 'B', 'ג': 'G', 'ד': 'D', 'ה': '', 'ו': '', 'ז': 'Z', 'ח': 'K', 'ט': 'T', 'י': '', 'כ': 'K', 'ך': 'K', 'ל': 'L', 'מ': 'M', 'ם': 'M', 'נ': 'N', 'ן': 'N', 'ס': 'S', 'ע': '', 'פ': 'B', 'ף': 'B', 'צ': 'Z', 'ץ': 'Z', 'ק': 'K', 'ר': 'R', 'ש': 'S', 'ת': 'T' };
+const SND_EN = { b: 'B', v: 'B', w: 'B', f: 'B', p: 'B', c: 'K', k: 'K', q: 'K', x: 'KS', g: 'G', j: 'G', d: 'D', t: 'T', s: 'S', z: 'Z', l: 'L', m: 'M', n: 'N', r: 'R' };
+const _sndMemo = new Map();
+function soundKey_(str) {
+  const raw = String(str || ''); if (_sndMemo.has(raw)) return _sndMemo.get(raw);
+  let t = raw.toLowerCase().replace(/[\u0591-\u05C7]/g, '').replace(/['’`"״׳]/g, '')
+    .replace(/\(.*?\)/g, ' ')                         // "(Live)", "(feat. ...)"
+    .replace(/tz|ts/g, 'Z').replace(/sh/g, 'S').replace(/ch|kh|ck/g, 'K').replace(/th/g, 'T').replace(/ph/g, 'B');
+  let out = '';
+  for (const ch of t) {
+    if (ch in SND_HE) out += SND_HE[ch];
+    else if (ch in SND_EN) out += SND_EN[ch];
+    else if (/[A-Z]/.test(ch)) out += ch;            // from the pairs above
+    else if (/[0-9]/.test(ch)) out += ch;
+  }
+  out = out.replace(/(.)\1+/g, '$1');                  // "Shabbat" / "Shabat"
+  if (_sndMemo.size > 5000) _sndMemo.clear();
+  _sndMemo.set(raw, out); return out;
+}
+function soundSim_(a, b) {
+  const x = soundKey_(a), y = soundKey_(b);
+  if (!x || !y) return 0;
+  // Ashkenazi "s" for ת (Shabbos / Shabbat): also compare with S and T treated alike.
+  if (x !== y && /[ST]/.test(x + y)) return Math.max(dice_(x, y), dice_(x.replace(/S/g, 'T'), y.replace(/S/g, 'T')) - 0.05);
+  return dice_(x, y);
+}
+function dice_(x, y) {
+  if (x === y) return 1;
+  if (x.length < 3 || y.length < 3) return 0;
+  const grams = k => { const m = new Map(); for (let i = 0; i < k.length - 1; i++) { const g = k.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } return m; };
+  const gx = grams(x), gy = grams(y); let both = 0;
+  gx.forEach((n, g) => { both += Math.min(n, gy.get(g) || 0); });
+  return 2 * both / (x.length - 1 + y.length - 1);
+}
+// Best match of a typed artist against a song's artists (English + Hebrew names).
+function artistSim_(typed, song) {
+  const names = splitArtists(song.artist || '').concat(song.artist_hebrew ? splitArtists(song.artist_hebrew) : [], [song.artist || '']);
+  return Math.max(0, ...names.map(n => soundSim_(typed, n)));
+}
+function titleSim_(typed, song) { return Math.max(soundSim_(typed, song.title), song.title_hebrew ? soundSim_(typed, song.title_hebrew) : 0); }
+// A song already in the app that this title/artist/YouTube link probably is.
+function findLikelySong_(title, artist, ytUrl) {
+  const vid = ytUrl ? extractYouTubeId(ytUrl) : '';
+  const list = (typeof visibleSongs_ === 'function' ? visibleSongs_() : songs);
+  if (vid) { const hit = list.find(sg => sg.youtube_url && extractYouTubeId(sg.youtube_url) === vid); if (hit) return hit; }
+  title = String(title || '').trim(); artist = String(artist || '').trim();
+  if (soundKey_(title).length < 3) return null;
+  let best = null, bestScore = 0;
+  for (const sg of list) {
+    const ts = titleSim_(title, sg); if (ts < 0.8) continue;
+    let score;
+    if (artist) { const as = artistSim_(artist, sg); if (as < 0.5) continue; score = ts + as; }
+    else { if (ts < 0.95 || soundKey_(title).length < 5) continue; score = ts; }
+    if (score > bestScore) { best = sg; bestScore = score; }
+  }
+  return best;
+}
+// While typing in Request a Song: "this song is likely already in the app".
+let _reqDupTimer = null;
+function checkRequestDuplicate_() {
+  clearTimeout(_reqDupTimer);
+  _reqDupTimer = setTimeout(() => {
+    const box = document.getElementById('reqDupNote'); if (!box) return;
+    const v = id => (document.getElementById(id) || {}).value || '';
+    const hit = findLikelySong_(v('req_title'), v('req_artist'), v('req_youtube'));
+    if (!hit) { box.hidden = true; box.innerHTML = ''; return; }
+    const he = uiLang === 'he';
+    const name = escapeHtml(he && hit.title_hebrew ? hit.title_hebrew : hit.title);
+    const by = escapeHtml(fmtArtists_(he && hit.artist_hebrew ? hit.artist_hebrew : hit.artist));
+    box.hidden = false;
+    box.innerHTML = he
+      ? `<b>נראה שהשיר הזה כבר נמצא באפליקציה:</b> “${name}”${by ? ` - ${by}` : ''}. כדאי לחפש “${name}” לפני שמשתמשים באחת מהבקשות שלכם. <span class="adv-link" onclick="closeModal();goTo('detail',{id:'${hit.id}'})">לפתיחת השיר</span>`
+      : `<b>The song you're requesting is likely already in the app:</b> “${name}”${by ? ` by ${by}` : ''}. Try searching “${name}” before using up one of your requests. <span class="adv-link" onclick="closeModal();goTo('detail',{id:'${hit.id}'})">Open it</span>`;
+  }, 350);
+}
 function openRequestSongModal(prefillTitle) {
   const quota = requestQuota_();
   if (!quota.left) {
@@ -10305,12 +10393,13 @@ function openRequestSongModal(prefillTitle) {
     <h2>Request a Song</h2>
     ${requestQuotaHtml_()}
     <div class="row">
-      <div><label>Song title *</label><input type="text" id="req_title"></div>
-      <div><label>Artist *</label><input type="text" id="req_artist"></div>
+      <div><label>Song title *</label><input type="text" id="req_title" oninput="checkRequestDuplicate_()"></div>
+      <div><label>Artist *</label><input type="text" id="req_artist" oninput="checkRequestDuplicate_()"></div>
     </div>
-    <label>YouTube link *</label><input type="text" id="req_youtube" placeholder="https://youtube.com/watch?v=…">
+    <div id="reqDupNote" class="req-dup no-tr" hidden></div>
+    <label>YouTube link *</label><input type="text" id="req_youtube" placeholder="https://youtube.com/watch?v=…" oninput="checkRequestDuplicate_()">
     <label>Categories (optional)</label><input type="text" id="req_categories" placeholder="e.g. Chanukah, Slow">
-    <label>Lyrics (optional)</label><textarea id="req_lyrics" style="min-height:80px"></textarea>
+    <label>Lyrics (optional)</label><div class="req-hint">Adding the lyrics will likely move your request higher up the list.</div><div class="req-hint">For Hebrew songs, please write the lyrics in Hebrew letters, not transliterated.</div><textarea id="req_lyrics" style="min-height:80px"></textarea>
     <label>Note (optional)</label><input type="text" id="req_note">
     <div class="req-checks">
       <div class="req-checks-head">Before you request, please check: <span class="muted">(all required)</span></div>
@@ -10320,7 +10409,7 @@ function openRequestSongModal(prefillTitle) {
     <div class="modal-actions"><span id="reqStatus" class="status"></span><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" id="reqSubmitBtn" onclick="submitRequest()" disabled>Request Song</button></div>
     <div id="reqChecksHint" class="muted" style="font-size:12px;text-align:right;margin-top:4px;">Please tick all four boxes to send your request.</div>
   `);
-  if (prefillTitle) { const el = document.getElementById('req_title'); if (el) el.value = prefillTitle; }
+  if (prefillTitle) { const el = document.getElementById('req_title'); if (el) el.value = prefillTitle; checkRequestDuplicate_(); }
 }
 // Required checkboxes in the Request a Song form.
 const REQUEST_CHECKS = [
@@ -10580,8 +10669,36 @@ function renderAdminRequests() {
 // The full filtered+sorted list, recomputed on demand by a few helpers
 // below (bulk select-all, page-level select, bulk archive) instead of
 // threading it through onclick-string params.
+// Requests for the same song (same YouTube video, or sound-alike title +
+// artist in any spelling / English or Hebrew). Only open requests (Pending
+// / Looking for lyrics) are grouped. Recomputed when the list changes.
+let _reqGroups = { src: null, len: -1, group: {}, size: {}, inApp: {} }, requestsDupFocus = null;
+function requestGroups_() {
+  const g = _reqGroups;
+  const sig = requestsCache.map(r => r.id + (r.status || '')).join('|');
+  if (g.src === sig) return g;
+  const open = requestsCache.filter(r => r.status === 'pending' || r.status === 'needs_lyrics' || !r.status);
+  const parent = open.map((_, i) => i);
+  const find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
+  const vids = open.map(r => r.youtube_url ? extractYouTubeId(r.youtube_url) : '');
+  for (let i = 0; i < open.length; i++) for (let j = i + 1; j < open.length; j++) {
+    const a = open[i], b = open[j];
+    let same = vids[i] && vids[i] === vids[j];
+    if (!same && soundSim_(a.song_title, b.song_title) >= 0.8) {
+      same = !a.artist || !b.artist || soundSim_(a.artist, b.artist) >= 0.5
+        || splitArtists(a.artist).some(x => splitArtists(b.artist).some(y => soundSim_(x, y) >= 0.6));
+    }
+    if (same) parent[find(i)] = find(j);
+  }
+  const group = {}, size = {}, inApp = {};
+  open.forEach((r, i) => { const k = 'g' + find(i); group[r.id] = k; size[k] = (size[k] || 0) + 1; });
+  open.forEach(r => { const hit = findLikelySong_(r.song_title, r.artist, r.youtube_url); if (hit && !isDraft_(hit)) inApp[r.id] = hit; });
+  Object.assign(g, { src: sig, group, size, inApp });
+  return g;
+}
 function requestsFilteredSorted_() {
   if (requestsFocusId) return requestsCache.filter(r => r.id === requestsFocusId);
+  if (requestsDupFocus) { const g = requestGroups_(); return sortRequests_(requestsCache.filter(r => g.group[r.id] === requestsDupFocus)); }
   return sortRequests_(filterRequestsSearch_(filterRequests(requestsCache)));
 }
 function toggleRequestRowSelected(id) {
@@ -10656,6 +10773,7 @@ function requestSortValue_(r, key) {
     case 'user': return (r.user_name || r.user_email || '').toLowerCase();
     case 'note': return (r.note || '').toLowerCase();
     case 'lyrics': return (r.lyrics || '').trim() ? 0 : 1; // requests WITH lyrics first
+    case 'dups': { const g = requestGroups_(); const k = g.group[r.id]; return -(k ? g.size[k] : 0); } // most requested first
     default: return Date.parse(r.created_at) || 0;
   }
 }
@@ -10691,10 +10809,11 @@ function renderAdminRequestsList_() {
   const selOn = adminSelectMode.requests;
   const filterBar = `<div class="admin-toolbar">` + filterChipsHtml(
     [{key:'pending',title:'Pending'},{key:'needs_lyrics',title:'Looking for lyrics'},{key:'added',title:'Added'},{key:'declined',title:'Declined'},{key:'archived',title:'Archived'}],
-    requestsFilter, 'toggleRequestsFilter') + selectModeBtnHtml_('requests') + `</div>`;
+    requestsFilter, 'toggleRequestsFilter') + `<button type="button" class="chip${requestsSort.key === 'dups' ? ' active' : ''}" style="cursor:pointer;" onclick="requestsSort = requestsSort.key === 'dups' ? { key: 'created_at', dir: -1 } : { key: 'dups', dir: 1 };adminRequestsPage=0;renderAdminRequestsList_()" title="Songs with the most requests first">Most requested first</button>` + selectModeBtnHtml_('requests') + `</div>`;
   const pageRows = pageSlice(filtered, adminRequestsPage);
   const pageAllSelected = pageRows.length > 0 && pageRows.every(r => requestsSelected.has(r.id));
-  const focusBar = requestsFocusId ? `<div class="focus-banner">${filtered.length ? 'Showing the request this message is about.' : 'That request couldn’t be found (it may have been deleted).'} <span class="adv-link" onclick="requestsFocusId=null;renderAdminRequestsList_()">Show all requests</span></div>` : '';
+  const dupBar = requestsDupFocus ? `<div class="focus-banner">Showing ${filtered.length} requests for what looks like the same song. <span class="adv-link" onclick="requestsDupFocus=null;renderAdminRequestsList_()">Show all requests</span></div>` : '';
+  const focusBar = dupBar + (requestsFocusId ? `<div class="focus-banner">${filtered.length ? 'Showing the request this message is about.' : 'That request couldn’t be found (it may have been deleted).'} <span class="adv-link" onclick="requestsFocusId=null;renderAdminRequestsList_()">Show all requests</span></div>` : '');
   const th = (key, label, cls) => {
     const on = requestsSort.key === key;
     return `<th class="sortable-th ${cls || ''}${on ? ' sorted' : ''}" onclick="setRequestsSort('${key}')" title="Sort by ${label === '●' ? 'status' : label.toLowerCase()}">${label}${on ? (requestsSort.dir > 0 ? ' ▴' : ' ▾') : ''}</th>`;
@@ -10712,7 +10831,11 @@ function renderAdminRequestsList_() {
       ? `<a class="yt-link" href="${escapeHtml(r.youtube_url)}" target="_blank" rel="noopener" title="Open on YouTube"><span class="yt-play">▶</span>${escapeHtml(r.song_title)}</a>`
       : escapeHtml(r.song_title);
     const cats = (r.categories || []).length ? `<div class="muted" style="font-size:11.5px;">${escapeHtml(r.categories.join(', '))}</div>` : '';
-    return title + cats;
+    const g = requestGroups_(), k = g.group[r.id], n = k ? g.size[k] : 0;
+    const dup = n > 1 ? `<button type="button" class="req-dup-badge" title="${n} open requests look like this same song - tap to see them together" onclick="requestsDupFocus='${k}';adminRequestsPage=0;renderAdminRequestsList_()">×${n} requests</button>` : '';
+    const hit = g.inApp[r.id];
+    const inApp = hit ? `<button type="button" class="req-inapp-badge" title="Probably already in the app: ${escapeHtml(hit.title)} - ${escapeHtml(hit.artist || '')}" onclick="goTo('detail',{id:'${hit.id}'})">In app?</button>` : '';
+    return title + (dup || inApp ? `<div dir="ltr" style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap;">${dup}${inApp}</div>` : '') + cats;
   };
   const lyricsCell = r => (r.lyrics || '').trim()
     ? `<div class="lyr-snip" dir="auto" style="cursor:pointer;" title="Click to see all the lyrics" onclick="viewRequestDetails('${r.id}')">${escapeHtml(r.lyrics.trim())}</div>`
