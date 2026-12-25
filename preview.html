@@ -36,8 +36,15 @@
   .topnav span:hover{background:rgba(255,255,255,.15)}
   .device.phone .topnav{display:none}
   .tn-sep{width:1px;background:rgba(255,255,255,.35);margin:6px 6px;padding:0 !important}
-  .device.desktop .phone-list{display:none}
-  .burger{font-size:22px;line-height:1;cursor:pointer;background:none;border:0;color:#fff;padding:4px}
+  .bottomnav{flex:none;display:flex;background:var(--teal);color:#fff;height:56px}
+  .bottomnav span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;gap:2px;opacity:.85;cursor:pointer}
+  .bottomnav span.on{opacity:1;font-weight:700;background:rgba(255,255,255,.14)}
+  .bottomnav svg{width:20px;height:20px}
+  .device.desktop .bottomnav{display:none}
+  /* phone: the list is its own screen (same panel the computer shows on the left) */
+  .device.phone.list-open .side{display:flex;position:absolute;left:0;right:0;top:56px;bottom:56px;width:auto;border:0;z-index:12}
+  .backlink{display:none;font-size:14px;color:var(--teal-dark);text-decoration:none;font-weight:600;margin-bottom:6px;cursor:pointer}
+  .device.phone .backlink{display:inline-block}  .burger{font-size:22px;line-height:1;cursor:pointer;background:none;border:0;color:#fff;padding:4px}
 
 
   .body{flex:1;display:flex;min-height:0}
@@ -101,7 +108,20 @@
   .controls.one .keyctl .mid{flex-direction:column;gap:0;line-height:1.05;padding:0 2px}
   .controls.one .keyctl .kv{font-size:15px}
   .controls.one .keyctl .kc{font-size:10px;white-space:nowrap}
-  .yours{font-size:9.5px;font-weight:800;color:#fff;background:var(--teal);border-radius:999px;padding:1px 6px;text-transform:uppercase;letter-spacing:.03em}
+  .yours{font-size:12px;color:var(--teal);line-height:1}
+  .controls.one .keyctl .mid{position:relative}
+  .kline{display:inline-flex;align-items:center;gap:3px}
+  .keypop{position:absolute;z-index:30;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:12px;width:250px}
+  .keypop .kp-t{font-size:13px;margin-bottom:8px}
+  .keypop .kp-t b{color:var(--teal-dark)}
+  .keypop .kp-capo{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .keypop .kp-capo .step button{width:28px;height:28px;font-size:15px}
+  /* phone: smaller chord pictures so 5 fit before scrolling */
+  .device.phone .diags{gap:4px;padding:6px 4px}
+  .device.phone .diags .chord-diagram-pop{min-width:0;width:58px;padding:0}
+  .device.phone .diags svg{width:56px;max-width:56px}
+  .device.phone .diags .chord-diagram-name{font-size:12px}
+  .device.phone .diags .chord-diagram-note{display:none}
   .tag{font-size:11.5px;font-weight:700;color:var(--teal-dark);background:var(--teal-soft);border-radius:999px;padding:2px 8px;align-self:center;white-space:nowrap}
   .match{display:flex;align-items:center;gap:8px;font-size:12px;color:#cfe6e6;margin-top:4px;flex-wrap:wrap}
   .match button{border:0;border-radius:8px;background:#e9c46a;color:#3b2f00;font:inherit;font-weight:700;font-size:12px;padding:4px 9px;cursor:pointer}
@@ -235,14 +255,13 @@
 <div class="pv-bar">
   <b>Preview as:</b>
   <div class="seg"><button id="vPhone" class="on" onclick="setView('phone')">Phone</button><button id="vDesk" onclick="setView('desktop')">Computer</button></div>
-  <div class="pv-note">New: change the key and the capo follows by itself; your choice is saved ("yours") and shows in the song list (Songs button on a phone); open the video in another key to see "Match video". Everything works here except saving: the icons (hold one to see its name), ‹ ›, the key control, the chord dropdown, A− A+ B and the chords button, and Auto-scroll with its delay, mic and ‹ buttons. Nothing here changes your app.</div>
+  <div class="pv-note">New: change the key and the capo follows by itself; your choice is saved (♥ next to the key) and shows in the song list (Songs in the bottom bar on a phone); open the video in another key to see "Match video". Everything works here except saving: the icons (hold one to see its name), ‹ ›, the key control, the chord dropdown, A− A+ B and the chords button, and Auto-scroll with its delay, mic and ‹ buttons. Nothing here changes your app.</div>
 </div>
 <div class="stage">
   <div class="device phone" id="dev">
     <div class="topbar">
       <button class="burger" onclick="openDrawer()" aria-label="Menu">☰</button>
       <span class="logo">JGC App</span>
-      <button class="burger phone-list" onclick="openPhoneList()" title="Songs" style="margin-left:auto;font-size:15px;font-weight:700;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:5px 10px">Songs</button>
       <div class="top-search">⌕ <span>Search songs, artists, lyrics…</span></div>
       <div class="topnav"><span onclick="toast('Songs')">Songs</span><span onclick="toast('Browse')">Browse</span><span onclick="toast('Playlists')">Playlists</span><span onclick="toast('Contact')">Contact</span></div>
     </div>
@@ -263,6 +282,7 @@
       <div class="main" id="main">
         <div class="scroll" id="scroll">
           <div class="song">
+            <a class="backlink" onclick="openListScreen('songs')">‹ Back to songs</a>
             <div class="song-top">
               <div class="navs"><span class="nav-btn" onclick="goSong(-1)" title="Previous song">‹</span><span class="nav-btn" onclick="goSong(1)" title="Next song">›</span></div>
               <div class="icons">
@@ -275,10 +295,11 @@
             </div>
             <div class="titles"><h1 id="sTitle"></h1><div class="by"><a id="sBy" href="#" onclick="goArtist();return false" title="See all songs by this artist"></a></div></div>
             <div class="controls one">
-              <div class="ctl keyctl"><button onclick="tr(-1)" title="Lower key">−</button><button class="mid" onclick="openSheet('keySheet')" title="Key &amp; capo"><span class="kv" id="keyV"></span><span class="kc" id="keyCapo"></span><span class="yours" id="keyYours" hidden>yours</span></button><button onclick="tr(1)" title="Raise key">+</button></div>
+              <div class="ctl keyctl"><button onclick="tr(-1)" title="Lower key">−</button><button class="mid" onclick="openKeyPop()" title="Key &amp; capo"><span class="kline"><span class="yours" id="keyYours" hidden title="Your saved key &amp; capo">♥</span><span class="kv" id="keyV"></span></span><span class="kc" id="keyCapo"></span></button><button onclick="tr(1)" title="Raise key">+</button></div>
               <label class="ctl sel" title="Chord pictures"><select id="instSel" onchange="setInst(this.value)"><option value="guitar">Guitar</option><option value="ukulele">Ukulele</option><option value="piano">Piano</option><option value="names">Names</option><option value="off">Off</option></select></label>
               <div class="ctl"><button onclick="font(-1)" title="Smaller text">A−</button><button onclick="font(1)" title="Bigger text">A+</button></div>
-              <div class="ctl"><button id="boldBtn" class="tg" onclick="toggleBold()" title="Bold lyrics" style="font-weight:800">B</button><button id="chBtn" class="tg on" onclick="toggleChords()" title="Show / hide chords"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div>
+              <div class="ctl"><button id="boldBtn" class="tg" onclick="toggleBold()" title="Bold lyrics" style="font-weight:800">B</button></div>
+              <div class="ctl"><button id="chBtn" class="tg" onclick="toggleChords()" title="Hide chords (lyrics only)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path class="slash" d="M3 3l18 18" style="display:none"/></svg></button></div>
             </div>
             <div class="diags" id="diags"></div>
             <div class="chips" id="chips" hidden></div>
@@ -308,11 +329,6 @@
           <div class="di" onclick="toast('Tuner')">Tuner</div><div class="di" onclick="toast('Profile')">Profile</div><div class="di" onclick="toast('Settings')">Settings</div>
         </div>
 
-        <div class="sheet" id="listSheet">
-          <div class="grab"></div><h3>Songs</h3>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Songs you changed show your key and capo.</div>
-          <div id="phoneList"></div>
-        </div>
         <div class="sheet" id="keySheet">
           <div class="grab"></div><h3>Key &amp; capo</h3>
           <div class="srow"><span class="lab">Key<span class="sub">Pick what's comfortable to sing - the capo changes by itself to keep the chords easy</span></span><span class="step"><button onclick="tr(-1)">−</button><span class="v" id="sKey"></span><button onclick="tr(1)">+</button></span></div>
@@ -341,8 +357,15 @@
         </div>
         <div class="toast" id="toast"></div>
         <div class="cpop" id="cpop" hidden></div>
+        <div class="keypop" id="keypop" hidden></div>
       </div>
     </div>
+    <nav class="bottomnav" id="bottomNav">
+      <span data-t="songs" onclick="openListScreen('songs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Songs</span>
+      <span data-t="browse" onclick="openListScreen('browse')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Browse</span>
+      <span data-t="pl" onclick="openListScreen('pl')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Playlists</span>
+      <span data-t="contact" onclick="toast('Contact')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.7 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Contact</span>
+    </nav>
   </div>
 </div>
 <div class="print-preview-overlay" id="printOv" hidden>
@@ -770,6 +793,7 @@ function render(){
   document.getElementById('origBtn').textContent = 'Back to the original (' + origLabel + ')';
   document.getElementById('origBtn').hidden = !st.saved;
   renderMatch();
+  if (!document.getElementById('keypop').hidden) renderKeyPop();
   document.getElementById('favBtn').classList.toggle('on', st.fav);
   const used = s.chords.map(trChord);
   document.getElementById('chips').innerHTML = used.map(c => `<span class="chip ct" data-chord="${c}">${formatChordSymbol(c)}</span>`).join('');
@@ -798,7 +822,27 @@ function easiestCapo(transpose, idx){
 function tr(d){ const st = ST(); if (st.matching) stopMatching(true); st.transpose += d; st.capo = easiestCapo(st.transpose); st.saved = true; render(); }
 function capo(d){ setCapo(Math.max(0, Math.min(11, ST().capo + d))); }
 function setCapo(n){ const st = ST(); if (st.matching) stopMatching(true); st.capo = n; st.saved = !(st.transpose === 0 && n === S().capo); render(); }
-function backToOriginal(){ const st = ST(); st.transpose = 0; st.capo = S().capo; st.saved = false; st.matching = null; render(); toast('Back to the original'); }
+// Tapping the key: a small box - your saved setting and "Back to the original".
+// (A small capo line stays for anyone who wants a different capo than the automatic one.)
+function openKeyPop(){
+  const pop = document.getElementById('keypop');
+  if (!pop.hidden) { pop.hidden = true; return; }
+  renderKeyPop(); pop.hidden = false;
+  const m = document.getElementById('main').getBoundingClientRect(), r = document.querySelector('.keyctl').getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(m.width - pop.offsetWidth - 8, r.left - m.left)) + 'px';
+  pop.style.top = (r.bottom - m.top + 6) + 'px';
+}
+function renderKeyPop(){
+  const s = S(), st = ST(), pop = document.getElementById('keypop');
+  const orig = formatChordSymbol(shiftChord(s.shapeKey, s.capo)) + (s.capo ? ' · capo ' + s.capo : ' · no capo');
+  const mine = formatChordSymbol(soundingKey()) + (st.capo ? ' · capo ' + st.capo : ' · no capo');
+  pop.innerHTML = (st.saved
+      ? `<div class="kp-t">♥ Saved for you: <b>${mine}</b></div><button class="sbtn fill" style="width:100%" onclick="backToOriginal()">Back to the original (${orig})</button>`
+      : `<div class="kp-t">This is the original: <b>${orig}</b><br><span style="color:var(--muted);font-size:12px">Use − / + to change the key. Your change is saved automatically.</span></div>`)
+    + `<div class="kp-capo"><span>Capo</span><span class="step"><button onclick="capo(-1)">−</button><span class="v">${st.capo}</span><button onclick="capo(1)">+</button></span></div>`;
+}
+document.addEventListener('click', e => { const pop = document.getElementById('keypop'); if (!pop.hidden && !e.target.closest('#keypop') && !e.target.closest('.keyctl .mid')) pop.hidden = true; });
+function backToOriginal(){ const st = ST(); st.transpose = 0; st.capo = S().capo; st.saved = false; st.matching = null; document.getElementById('keypop').hidden = true; render(); toast('Back to the original'); }
 // Playing along with the video: the video is in the original key.
 function renderMatch(){
   const row = document.getElementById('matchRow'), st = ST(), s = S();
@@ -812,7 +856,8 @@ function stopMatching(keepCurrent){ const st = ST(), m = st.matching; st.matchin
 function toggleLockOld(){ ST().locked = !ST().locked; render(); toast(ST().locked ? 'This song will open in ' + formatChordSymbol(soundingKey()) + ' next time' : 'Key lock off'); }
 function font(d){ step = Math.max(-4, Math.min(8, step + d)); render(); }
 function toggleBold(){ const t = document.getElementById('boldBtn'); t.classList.toggle('on'); document.getElementById('chart').classList.toggle('bold', t.classList.contains('on')); }
-function toggleChords(){ const t = document.getElementById('chBtn'); t.classList.toggle('on'); document.getElementById('chart').classList.toggle('no-chords', !t.classList.contains('on')); toast(t.classList.contains('on') ? 'Chords shown' : 'Lyrics only'); }
+// Chords button: the note gets a line through it (and lights up) when chords are hidden.
+function toggleChords(){ const t = document.getElementById('chBtn'); const hidden = !t.classList.contains('on'); t.classList.toggle('on', hidden); t.querySelector('.slash').style.display = hidden ? '' : 'none'; t.title = hidden ? 'Show chords' : 'Hide chords (lyrics only)'; document.getElementById('chart').classList.toggle('no-chords', hidden); toast(hidden ? 'Lyrics only' : 'Chords shown'); }
 function setInst(k){ inst = k; render(); }
 function toggleFav(){ ST().fav = !ST().fav; render(); toast(ST().fav ? 'Added to ♥ Favorites' : 'Removed from ♥ Favorites'); }
 function openFix(){ openSheet('fixSheet'); }
@@ -861,7 +906,7 @@ document.querySelectorAll('.ic[data-name]').forEach(el => {
 
 // songs: prev / next / side list
 function goSong(d){ showSong((cur + d + SONGS.length) % SONGS.length); }
-function showSong(i){ if (playing) togglePlay(); closeDock(); cur = i; document.getElementById('scroll').scrollTop = 0; render(); }
+function showSong(i){ closeList(); if (playing) togglePlay(); closeDock(); cur = i; document.getElementById('scroll').scrollTop = 0; render(); }
 const SIDE = [
   ['Hinei Ma Tov','Traditional','Hebrew','Shabbos',0], ['Ani Maamin (Moditz)','Chabad Niggunim','Hebrew','Tefillah',1],
   ['Acheinu','Avraham Fried','Hebrew','Tefillah'], ['Am Yisrael Chai','Shlomo Carlebach','Hebrew','Kumzitz'], ['Esa Einai','Shlomo Carlebach','Hebrew','Kumzitz'],
@@ -901,15 +946,16 @@ function renderSide(){
 // Tapping the artist shows all their songs (in the app: the song list filtered to that artist).
 function goArtist(){
   sideArtist = S().artist; sideMode = 'songs'; renderSide();
-  if (document.getElementById('dev').classList.contains('phone')) toast('Opens all songs by ' + S().artist);
+  if (document.getElementById('dev').classList.contains('phone')) openListScreen('songs');
 }
-function tagFor(i){ const s = SONGS[i], st = state[i]; return formatChordSymbol(shiftChord(s.shapeKey, s.capo + st.transpose)) + ' · ' + (st.capo ? 'capo ' + st.capo : 'no capo'); }
-function openPhoneList(){
-  document.getElementById('phoneList').innerHTML = SIDE.map(([t, a, l, c, i]) => `<div class="side-item${i === cur ? ' on' : ''}" onclick="${i === undefined ? "toast('The preview only has the first 2 songs')" : 'closeSheet();showSong(' + i + ')'}"><div><div class="t">${t}</div><div class="a">${a}</div></div>${i !== undefined && state[i].saved ? `<span class="tag">${tagFor(i)}</span>` : ''}</div>`).join('');
-  openSheet('listSheet');
-}
+function tagFor(i){ const s = SONGS[i], st = state[i]; return '♥ ' + formatChordSymbol(shiftChord(s.shapeKey, s.capo + st.transpose)) + ' · ' + (st.capo ? 'capo ' + st.capo : 'no capo'); }
+// Phone: the bottom bar opens the list screen; tapping a song goes back to the song.
+function openListScreen(mode){ sideMode = mode; openList_ = true; document.getElementById('dev').classList.add('list-open'); renderSide(); syncBottom(); }
+function closeList(){ openList_ = false; document.getElementById('dev').classList.remove('list-open'); syncBottom(); }
+let openList_ = false;
+function syncBottom(){ document.querySelectorAll('#bottomNav span').forEach(x => x.classList.toggle('on', openList_ && x.dataset.t === sideMode)); }
 function clearSide(){ sideArtist = ''; document.getElementById('fLang').value = ''; document.getElementById('fCat').value = ''; document.getElementById('sideQ').value = ''; renderSide(); }
-function sideTab(t){ sideMode = t; openList = null; renderSide(); }
+function sideTab(t){ sideMode = t; openList = null; renderSide(); syncBottom(); }
 
 // auto-scroll: speed numbers 1-15 are the app's same speeds (0.2x steps, normal = 5)
 const sc = document.getElementById('scroll');
@@ -1008,7 +1054,7 @@ function openDock(){
 }
 function closeDock(){ if (ST().matching) stopMatching(); document.getElementById('player').innerHTML = ''; document.getElementById('dock').classList.remove('show'); document.getElementById('ytBtn').classList.remove('on'); placePill(); }
 function setView(v){
-  document.getElementById('dev').className = 'device ' + v;
+  document.getElementById('dev').className = 'device ' + v; openList_ = false; syncBottom();
   document.getElementById('vPhone').classList.toggle('on', v === 'phone');
   document.getElementById('vDesk').classList.toggle('on', v === 'desktop');
   placePill();
