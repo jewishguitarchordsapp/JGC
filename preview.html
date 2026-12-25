@@ -13,6 +13,10 @@
   }
   *{box-sizing:border-box}
   [hidden]{display:none !important}
+  button,.ic,.nav-btn,.ct,.chip,select,.side-item,.side-row,.opt,.bottomnav span{touch-action:manipulation}
+  /* chord-picture row keeps the same height while you change keys, so nothing below it moves */
+  .diags .chord-diagram-note{display:none}
+  .chart .c sup,.chip sup{font-size:.72em;vertical-align:.45em;line-height:0}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#dfe5e8;color:var(--text);}
   .pv-bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#fff;border-bottom:1px solid var(--border);font-size:13px;}
   .seg{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:#fff}
@@ -179,7 +183,11 @@
   .pill #recBtn.on{color:#ff8a80;opacity:1;background:rgba(255,255,255,.12)}
   .pill .rtime{font-size:12px}
   .pill .col{font-size:18px;padding:0 10px}
-  .pill.collapsed .sp,.pill.collapsed .go-label,.pill.collapsed #waitBtn,.pill.collapsed #recBtn:not(.on){display:none}
+  .pill.collapsed .sp,.pill.collapsed .go-label,.pill.collapsed #waitBtn,.pill.collapsed #moreBtn,.pill.collapsed #recBtn:not(.on){display:none}
+  /* Record is tucked behind ⋯ (few people use it); it stays visible while recording */
+  .pill:not(.show-more) #recBtn:not(.on){display:none}
+  .pill .more{font-size:17px;letter-spacing:1px}
+  .pill.show-more .more{background:rgba(255,255,255,.16);opacity:1}
   .countdown{position:absolute;inset:0;display:grid;place-items:center;font-size:90px;font-weight:800;color:var(--teal);background:rgba(245,246,247,.55);z-index:15;pointer-events:none}
 
   .dock{position:absolute;left:0;right:0;bottom:0;background:var(--dock);color:#fff;display:none;align-items:center;gap:10px;padding:8px 10px;z-index:6;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
@@ -263,7 +271,7 @@
 <div class="pv-bar">
   <b>Preview as:</b>
   <div class="seg"><button id="vPhone" class="on" onclick="setView('phone')">Phone</button><button id="vDesk" onclick="setView('desktop')">Computer</button></div>
-  <div class="pv-note">New: change the key and the capo follows by itself; your choice is saved (♥ next to the key) and shows in the song list (Songs in the bottom bar on a phone); open the video in another key to see "Match video". Everything works here except saving: the icons (hold one to see its name), ‹ ›, the key control, the chord dropdown, A− A+ B and the chords button, and Auto-scroll with its delay, mic and ‹ buttons. Nothing here changes your app.</div>
+  <div class="pv-note">New: change the key and the capo follows by itself; your choice is saved (♥ next to the key) and shows in the song list (Songs in the bottom bar on a phone); open the video in another key to see "Match video". Everything works here except saving: the icons (hold one to see its name), ‹ ›, the key control, the chord dropdown, A− A+ B and the chords button, and Auto-scroll with its delay, ⋯ (record) and ‹ buttons. Nothing here changes your app.</div>
 </div>
 <div class="stage">
   <div class="device phone" id="dev">
@@ -320,6 +328,7 @@
           <div class="sp"><button onclick="speed(-1)" title="Slower">−</button><span class="spv" id="spV">Speed 5</span><button onclick="speed(1)" title="Faster">+</button></div>
           <button class="pi" id="waitBtn" onclick="toggleWait()" title="Wait 5 seconds before scrolling"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="pnum">5</span></button>
           <button class="pi" id="recBtn" onclick="toggleRec()" title="Record yourself playing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><span class="rtime" id="recTime"></span></button>
+          <button class="pi more" id="moreBtn" onclick="toggleMore()" title="More (record)">⋯</button>
           <button class="pi col" id="colBtn" onclick="toggleCollapse()" title="Make smaller">‹</button>
         </div>
         <div class="countdown" id="countdown" hidden></div>
@@ -782,12 +791,20 @@ function instrumentChordPopoverHtml_(chordName, instrument) {
 }
 
 
+// "Bb7" -> B♭⁷ , "F#m7" -> F♯m⁷ , "Cmaj7" -> C^maj7 (minor "m" stays on the line)
+function chordHtml(c){
+  const m = String(c).match(/^([A-G])(#|b)?(m(?!aj))?(.*?)(\/([A-G])(#|b)?)?$/);
+  if (!m) return escapeHtml(c);
+  const acc = a => a === 'b' ? '♭' : a === '#' ? '♯' : '';
+  return m[1] + acc(m[2]) + (m[3] || '') + (m[4] ? `<sup>${escapeHtml(m[4])}</sup>` : '') + (m[5] ? '/' + m[6] + acc(m[7]) : '');
+}
 function render(){
   const s = S(), st = ST();
   document.getElementById('sTitle').textContent = s.title;
   document.getElementById('sBy').textContent = s.artist;
   let h = '';
-  const tap = line => line.replace(/\S+/g, m => `<span class="ct" data-chord="${m}">${m}</span>`);
+  // each chord keeps its column; ♭/♯ and raised 7s are drawn inside the same space
+  const tap = line => line.replace(/\S+/g, m => `<span class="ct" data-chord="${m}">${chordHtml(m)}</span>`);
   for (let r = 0; r < 4; r++) s.verses.forEach(v => { h += v ? `<div class="c">${tap(trChord(v[0]))}</div><div class="l">${v[1]}</div>` : '<div class="gap"></div>'; });
   const chart = document.getElementById('chart'); chart.innerHTML = h; chart.style.setProperty('--step', step + 'px');
   const k = soundingKey();
@@ -805,7 +822,7 @@ function render(){
   if (!document.getElementById('keypop').hidden) renderKeyPop();
   document.getElementById('favBtn').classList.toggle('on', st.fav);
   const used = s.chords.map(trChord);
-  document.getElementById('chips').innerHTML = used.map(c => `<span class="chip ct" data-chord="${c}">${formatChordSymbol(c)}</span>`).join('');
+  document.getElementById('chips').innerHTML = used.map(c => `<span class="chip ct" data-chord="${c}">${chordHtml(c)}</span>`).join('');
   document.getElementById('diags').innerHTML = (inst === 'guitar' || inst === 'ukulele' || inst === 'piano') ? used.map(c => inst === 'guitar' ? chordDiagramPopoverHtml(c) : instrumentChordPopoverHtml_(c, inst)).join('') : '';
   document.getElementById('diags').hidden = !(inst === 'guitar' || inst === 'ukulele' || inst === 'piano');
   document.getElementById('chips').hidden = inst !== 'names';
@@ -998,6 +1015,7 @@ function speed(d){
   const lvl = Math.round(spd / 0.2);
   document.getElementById('spV').textContent = 'Speed ' + lvl;
 }
+function toggleMore(){ document.getElementById('pill').classList.toggle('show-more'); }
 function toggleCollapse(){ const on = document.getElementById('pill').classList.toggle('collapsed'); const b = document.getElementById('colBtn'); b.textContent = on ? '›' : '‹'; b.title = on ? 'Show all' : 'Make smaller'; }
 
 // recording (real - uses the microphone)
