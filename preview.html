@@ -46,12 +46,21 @@
   .side-tabs span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:7px 0;border-radius:8px;color:var(--muted);cursor:pointer}
   .side-tabs span.on{background:#fff;color:var(--teal-dark);box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .side-list{flex:1;overflow:auto;padding:0 10px 10px}
+  .side-tools{padding:0 12px 8px}
+  .side-tools input{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px}
+  .side-filters{display:flex;gap:6px}
+  .side-filters select{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:6px 4px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--teal-dark)}
+  .side-active{font-size:12px;color:var(--muted);margin-top:6px}
+  .side-active .x{color:var(--teal-dark);text-decoration:underline;cursor:pointer;margin-left:6px}
+  .side-group{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 10px 4px}
+  .side-row{display:flex;justify-content:space-between;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+  .side-row:hover{background:var(--teal-soft)}
+  .side-row .n{color:var(--muted);font-size:12px}
   .side-item{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:2px}
   .side-item:hover{background:var(--teal-soft)}
   .side-item.on{background:var(--teal-soft);box-shadow:inset 3px 0 0 var(--teal)}
   .side-item .t{font-weight:600;font-size:14px}
   .side-item .a{font-size:12px;color:var(--muted)}
-  .side-item .k{font-size:12px;font-weight:600;color:var(--teal-dark);align-self:center}
 
   .main{flex:1;position:relative;min-width:0;display:flex;flex-direction:column;overflow:hidden}
   .scroll{flex:1;overflow:auto}
@@ -69,7 +78,9 @@
   .titles{text-align:center;margin-bottom:4px}
   .titles h1{margin:0;font-size:24px;line-height:1.2}
   .titles .he{font-size:14px;color:var(--muted);margin-top:2px}
-  .titles .by{font-size:14px;color:var(--teal-dark);margin-top:2px}
+  .titles .by{font-size:15px;margin-top:3px}
+  .titles .by a{color:var(--teal-dark);text-decoration:none;font-weight:600}
+  .titles .by a:hover{text-decoration:underline}
 
   .controls{display:flex;justify-content:center;gap:8px;margin:12px 0 10px}
   .ctl{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:3px}
@@ -81,7 +92,17 @@
   .keyctl .kv{font-size:17px}
   .keyctl .kc{font-size:12px;font-weight:600;color:var(--muted)}
   .keyctl .car{font-size:11px;color:var(--muted)}
-  .controls.display{margin-top:0;flex-wrap:wrap}
+  .controls.one{flex-wrap:nowrap;gap:6px}
+  .controls.one .ctl{padding:2px}
+  .controls.one .ctl button{min-width:30px;height:34px;font-size:14px;padding:0 4px}
+  .controls.one .keyctl{flex:1 1 auto;max-width:240px;min-width:0}
+  .controls.one .keyctl>button:not(.mid){font-size:18px;width:30px}
+  .controls.one .keyctl .mid{flex-direction:column;gap:0;line-height:1.05;padding:0 2px}
+  .controls.one .keyctl .kv{font-size:15px}
+  .controls.one .keyctl .kc{font-size:10px;white-space:nowrap}
+  .device.desktop .controls.one .keyctl .mid{flex-direction:row;gap:6px}
+  .device.desktop .controls.one .keyctl .kc{font-size:12px}
+  .controls.one .sel select{font-size:13px;height:34px;padding:0 2px;max-width:82px}
   .ctl.sel{padding:3px 4px}
   .ctl.sel select{border:0;background:transparent;font:inherit;font-weight:700;font-size:14px;color:var(--teal-dark);height:36px;padding:0 4px;cursor:pointer}
   .ctl .tg.on{background:var(--teal);color:#fff}
@@ -220,7 +241,16 @@
     </div>
     <div class="body">
       <aside class="side">
-        <div class="side-tabs" id="sideTabs"><span class="on" onclick="sideTab(this)">All songs</span><span onclick="sideTab(this)">Favorites</span><span onclick="sideTab(this)">Playlists</span></div>
+        <div class="side-tabs" id="sideTabs"><span class="on" data-t="songs" onclick="sideTab('songs')">Songs</span><span data-t="browse" onclick="sideTab('browse')">Browse</span><span data-t="fav" onclick="sideTab('fav')">Favorites</span><span data-t="pl" onclick="sideTab('pl')">Playlists</span></div>
+        <div class="side-tools" id="sideTools">
+          <input id="sideQ" placeholder="Search songs, artists, lyrics…" oninput="renderSide()">
+          <div class="side-filters">
+            <select id="fLang" onchange="renderSide()"><option value="">Language</option><option>Hebrew</option><option>English</option><option>Yiddish</option></select>
+            <select id="fCat" onchange="renderSide()"><option value="">Category</option><option>Shabbos</option><option>Kumzitz</option><option>Tefillah</option><option>Wedding</option></select>
+            <select id="fSort" onchange="renderSide()"><option value="az">A–Z</option><option value="new">Newest</option><option value="top">Most played</option></select>
+          </div>
+          <div class="side-active" id="sideActive"></div>
+        </div>
         <div class="side-list" id="sideList"></div>
       </aside>
       <div class="main" id="main">
@@ -236,14 +266,12 @@
                 <span class="ic" data-name="Print" onclick="openPrint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg></span>
               </div>
             </div>
-            <div class="titles"><h1 id="sTitle"></h1><div class="he" id="sHe"></div><div class="by" id="sBy"></div></div>
-            <div class="controls">
-              <div class="ctl keyctl"><button onclick="tr(-1)" title="Lower key">−</button><button class="mid" onclick="openSheet('keySheet')" title="Key &amp; capo"><span class="kv" id="keyV"></span><span class="kc" id="keyCapo"></span><span id="keyLock" hidden>🔒</span><span class="car">▾</span></button><button onclick="tr(1)" title="Raise key">+</button></div>
-            </div>
-            <div class="controls display">
+            <div class="titles"><h1 id="sTitle"></h1><div class="by"><a id="sBy" href="#" onclick="goArtist();return false" title="See all songs by this artist"></a></div></div>
+            <div class="controls one">
+              <div class="ctl keyctl"><button onclick="tr(-1)" title="Lower key">−</button><button class="mid" onclick="openSheet('keySheet')" title="Key &amp; capo"><span class="kv" id="keyV"></span><span class="kc" id="keyCapo"></span><span id="keyLock" hidden>🔒</span></button><button onclick="tr(1)" title="Raise key">+</button></div>
               <label class="ctl sel" title="Chord pictures"><select id="instSel" onchange="setInst(this.value)"><option value="guitar">Guitar</option><option value="ukulele">Ukulele</option><option value="piano">Piano</option><option value="names">Names</option><option value="off">Off</option></select></label>
               <div class="ctl"><button onclick="font(-1)" title="Smaller text">A−</button><button onclick="font(1)" title="Bigger text">A+</button></div>
-              <div class="ctl"><button id="boldBtn" class="tg" onclick="toggleBold()" title="Bold lyrics" style="font-weight:800">B</button><button id="chBtn" class="tg on" onclick="toggleChords()" title="Show / hide chords"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div>
+              <div class="ctl"><button id="boldBtn" class="tg" onclick="toggleBold()" title="Bold lyrics" style="font-weight:800">B</button><button id="chBtn" class="tg on" onclick="toggleChords()" title="Show / hide chords"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div>
             </div>
             <div class="diags" id="diags"></div>
             <div class="chips" id="chips" hidden></div>
@@ -712,7 +740,6 @@ function instrumentChordPopoverHtml_(chordName, instrument) {
 function render(){
   const s = S(), st = ST();
   document.getElementById('sTitle').textContent = s.title;
-  document.getElementById('sHe').textContent = s.he;
   document.getElementById('sBy').textContent = s.artist;
   let h = '';
   const tap = line => line.replace(/\S+/g, m => `<span class="ct" data-chord="${m}">${m}</span>`);
@@ -721,6 +748,7 @@ function render(){
   const k = soundingKey();
   document.getElementById('keyV').textContent = formatChordSymbol(k); document.getElementById('sKey').textContent = formatChordSymbol(k);
   document.getElementById('keyCapo').textContent = st.capo ? 'capo ' + st.capo : 'no capo';
+  document.getElementById('keyLock').hidden = !st.locked;
   document.getElementById('sCapo').textContent = st.capo;
   document.getElementById('sMy').textContent = st.myCapo == null ? '–' : st.myCapo;
   document.getElementById('keyLock').hidden = !st.locked;
@@ -791,11 +819,40 @@ document.querySelectorAll('.ic[data-name]').forEach(el => {
 // songs: prev / next / side list
 function goSong(d){ showSong((cur + d + SONGS.length) % SONGS.length); }
 function showSong(i){ if (playing) togglePlay(); closeDock(); cur = i; document.getElementById('scroll').scrollTop = 0; render(); }
-const SIDE = [['Hinei Ma Tov','Traditional',0],['Ani Maamin (Moditz)','Chabad Niggunim',1],['Acheinu','Avraham Fried'],['Am Yisrael Chai','Shlomo Carlebach'],['Esa Einai','Shlomo Carlebach'],['Lecha Dodi','Traditional'],['Od Yishama','Shlomo Carlebach'],['Shalom Aleichem','Traditional'],['Yedid Nefesh','Traditional']];
+const SIDE = [
+  ['Hinei Ma Tov','Traditional','Hebrew','Shabbos',0], ['Ani Maamin (Moditz)','Chabad Niggunim','Hebrew','Tefillah',1],
+  ['Acheinu','Avraham Fried','Hebrew','Tefillah'], ['Am Yisrael Chai','Shlomo Carlebach','Hebrew','Kumzitz'], ['Esa Einai','Shlomo Carlebach','Hebrew','Kumzitz'],
+  ['Lecha Dodi','Traditional','Hebrew','Shabbos'], ['Od Yishama','Shlomo Carlebach','Hebrew','Wedding'], ['Shalom Aleichem','Traditional','Hebrew','Shabbos'],
+  ['Yedid Nefesh','Traditional','Hebrew','Shabbos'], ['A Gute Voch','Avraham Fried','Yiddish','Shabbos'], ['Daddy Come Home','Abie Rotenberg','English','Kumzitz'], ['The Place Where I Belong','Abie Rotenberg','English','Kumzitz']];
+let sideMode = 'songs', sideArtist = '';
 function renderSide(){
-  document.getElementById('sideList').innerHTML = SIDE.map(([t, a, i]) => `<div class="side-item${i === cur ? ' on' : ''}" onclick="${i === undefined ? "toast('The preview only has the first 2 songs')" : 'showSong(' + i + ')'}"><div><div class="t">${t}</div><div class="a">${a}</div></div><span class="k">${i === undefined ? '' : formatChordSymbol(shiftChord(SONGS[i].shapeKey, SONGS[i].capo + state[i].transpose))}</span></div>`).join('');
+  const tools = document.getElementById('sideTools'), list = document.getElementById('sideList');
+  tools.hidden = !(sideMode === 'songs');
+  document.querySelectorAll('#sideTabs span').forEach(x => x.classList.toggle('on', x.dataset.t === sideMode));
+  const item = ([t, a, l, c, i]) => `<div class="side-item${i === cur ? ' on' : ''}" onclick="${i === undefined ? "toast('The preview only has the first 2 songs')" : 'showSong(' + i + ')'}"><div><div class="t">${t}</div><div class="a">${a}</div></div></div>`;
+  if (sideMode === 'browse') {
+    const count = (k) => { const m = {}; SIDE.forEach(r => m[r[k]] = (m[r[k]] || 0) + 1); return Object.entries(m).sort((x, y) => y[1] - x[1]); };
+    list.innerHTML = `<div class="side-group">Artists</div>${count(1).map(([n, c]) => `<div class="side-row" onclick="sideArtist='${n.replace(/'/g, "\\'")}';sideMode='songs';renderSide()"><span>${n}</span><span class="n">${c}</span></div>`).join('')}
+      <div class="side-group">Categories</div>${count(3).map(([n, c]) => `<div class="side-row" onclick="document.getElementById('fCat').value='${n}';sideMode='songs';renderSide()"><span>${n}</span><span class="n">${c}</span></div>`).join('')}
+      <div class="side-group">Languages</div>${count(2).map(([n, c]) => `<div class="side-row" onclick="document.getElementById('fLang').value='${n}';sideMode='songs';renderSide()"><span>${n}</span><span class="n">${c}</span></div>`).join('')}`;
+    return;
+  }
+  if (sideMode === 'fav') { const f = SIDE.filter(r => r[4] !== undefined && state[r[4]].fav); list.innerHTML = f.length ? f.map(item).join('') : '<div class="side-active" style="padding:10px">Tap ♥ on a song to add it here.</div>'; return; }
+  if (sideMode === 'pl') { list.innerHTML = PLAYLISTS.map(n => `<div class="side-row" onclick="toast('Opens the playlist ${n.replace(/'/g, "\\'")}')"><span>${n}</span><span class="n">${SIDE.filter(r => r[4] !== undefined && state[r[4]].pl.has(n)).length}</span></div>`).join(''); return; }
+  const q = document.getElementById('sideQ').value.trim().toLowerCase(), lang = document.getElementById('fLang').value, cat = document.getElementById('fCat').value, sort = document.getElementById('fSort').value;
+  let rows = SIDE.filter(r => (!q || (r[0] + ' ' + r[1]).toLowerCase().includes(q)) && (!lang || r[2] === lang) && (!cat || r[3] === cat) && (!sideArtist || r[1] === sideArtist));
+  if (sort === 'az') rows = rows.slice().sort((x, y) => x[0].localeCompare(y[0]));
+  const act = [sideArtist && 'Artist: ' + sideArtist, lang, cat].filter(Boolean);
+  document.getElementById('sideActive').innerHTML = act.length ? `${rows.length} song${rows.length === 1 ? '' : 's'} · ${act.join(' · ')}<span class="x" onclick="clearSide()">Clear</span>` : '';
+  list.innerHTML = rows.map(item).join('') || '<div class="side-active" style="padding:10px">No songs match.</div>';
 }
-function sideTab(el){ document.querySelectorAll('#sideTabs span').forEach(x => x.classList.toggle('on', x === el)); if (el.textContent !== 'All songs') toast('Your ' + el.textContent.toLowerCase() + ' would show here'); }
+// Tapping the artist shows all their songs (in the app: the song list filtered to that artist).
+function goArtist(){
+  sideArtist = S().artist; sideMode = 'songs'; renderSide();
+  if (document.getElementById('dev').classList.contains('phone')) toast('Opens all songs by ' + S().artist);
+}
+function clearSide(){ sideArtist = ''; document.getElementById('fLang').value = ''; document.getElementById('fCat').value = ''; document.getElementById('sideQ').value = ''; renderSide(); }
+function sideTab(t){ sideMode = t; renderSide(); }
 
 // auto-scroll: speed numbers 1-15 are the app's same speeds (0.2x steps, normal = 5)
 const sc = document.getElementById('scroll');
