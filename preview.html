@@ -35,8 +35,9 @@
   .topnav span{padding:7px 12px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
   .topnav span:hover{background:rgba(255,255,255,.15)}
   .device.phone .topnav{display:none}
+  .tn-sep{width:1px;background:rgba(255,255,255,.35);margin:6px 6px;padding:0 !important}
   .burger{font-size:22px;line-height:1;cursor:pointer;background:none;border:0;color:#fff;padding:4px}
-  .device.desktop .burger{display:none}
+
 
   .body{flex:1;display:flex;min-height:0}
   .side{flex:none;width:300px;border-right:1px solid var(--border);background:#fff;display:flex;flex-direction:column;min-height:0}
@@ -52,7 +53,7 @@
   .side-item .a{font-size:12px;color:var(--muted)}
   .side-item .k{font-size:12px;font-weight:600;color:var(--teal-dark);align-self:center}
 
-  .main{flex:1;position:relative;min-width:0;display:flex;flex-direction:column}
+  .main{flex:1;position:relative;min-width:0;display:flex;flex-direction:column;overflow:hidden}
   .scroll{flex:1;overflow:auto}
   .song{max-width:760px;margin:0 auto;padding:14px 16px 140px}
   .song-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -102,6 +103,9 @@
   .chart .c{color:var(--chord);font-weight:700;white-space:pre;direction:ltr;text-align:right}
   .chart .l{white-space:pre;margin-bottom:6px}
   .chart .gap{height:14px}
+  .ct{cursor:pointer;border-radius:4px}
+  .ct:hover{background:rgba(192,57,43,.08)}
+  .cpop{position:absolute;z-index:30;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:8px 10px 6px;max-width:170px}
   .chart.no-chords .c{display:none}
   .chart.bold .l{font-weight:700}
   .end{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
@@ -296,6 +300,7 @@
           <div class="sheet-actions"><button class="sbtn" onclick="closeSheet()">Cancel</button><button class="sbtn fill" onclick="closeSheet();toast('Thank you! Your suggestion was sent ✓ (preview only)')">Send</button></div>
         </div>
         <div class="toast" id="toast"></div>
+        <div class="cpop" id="cpop" hidden></div>
       </div>
     </div>
   </div>
@@ -710,7 +715,8 @@ function render(){
   document.getElementById('sHe').textContent = s.he;
   document.getElementById('sBy').textContent = s.artist;
   let h = '';
-  for (let r = 0; r < 4; r++) s.verses.forEach(v => { h += v ? `<div class="c">${trChord(v[0])}</div><div class="l">${v[1]}</div>` : '<div class="gap"></div>'; });
+  const tap = line => line.replace(/\S+/g, m => `<span class="ct" data-chord="${m}">${m}</span>`);
+  for (let r = 0; r < 4; r++) s.verses.forEach(v => { h += v ? `<div class="c">${tap(trChord(v[0]))}</div><div class="l">${v[1]}</div>` : '<div class="gap"></div>'; });
   const chart = document.getElementById('chart'); chart.innerHTML = h; chart.style.setProperty('--step', step + 'px');
   const k = soundingKey();
   document.getElementById('keyV').textContent = formatChordSymbol(k); document.getElementById('sKey').textContent = formatChordSymbol(k);
@@ -721,7 +727,7 @@ function render(){
   document.getElementById('lockTog').classList.toggle('on', st.locked);
   document.getElementById('favBtn').classList.toggle('on', st.fav);
   const used = s.chords.map(trChord);
-  document.getElementById('chips').innerHTML = used.map(c => `<span class="chip">${formatChordSymbol(c)}</span>`).join('');
+  document.getElementById('chips').innerHTML = used.map(c => `<span class="chip ct" data-chord="${c}">${formatChordSymbol(c)}</span>`).join('');
   document.getElementById('diags').innerHTML = (inst === 'guitar' || inst === 'ukulele' || inst === 'piano') ? used.map(c => inst === 'guitar' ? chordDiagramPopoverHtml(c) : instrumentChordPopoverHtml_(c, inst)).join('') : '';
   document.getElementById('diags').hidden = !(inst === 'guitar' || inst === 'ukulele' || inst === 'piano');
   document.getElementById('chips').hidden = inst !== 'names';
@@ -742,6 +748,23 @@ function toggleChords(){ const t = document.getElementById('chBtn'); t.classList
 function setInst(k){ inst = k; render(); }
 function toggleFav(){ ST().fav = !ST().fav; render(); toast(ST().fav ? 'Added to favorites ♥' : 'Removed from favorites'); }
 function openFix(){ openSheet('fixSheet'); }
+
+// Tapping a chord shows its picture for the instrument picked in the dropdown
+// (Names / Off still show the guitar picture when you tap).
+document.addEventListener('click', e => {
+  const pop = document.getElementById('cpop');
+  const t = e.target.closest('.ct');
+  if (!t) { if (!e.target.closest('#cpop')) pop.hidden = true; return; }
+  const c = t.dataset.chord, ins = (inst === 'ukulele' || inst === 'piano') ? inst : 'guitar';
+  if (!pop.hidden && pop.dataset.for === c + ins && pop._t === t) { pop.hidden = true; return; }
+  pop.innerHTML = ins === 'guitar' ? chordDiagramPopoverHtml(c) : instrumentChordPopoverHtml_(c, ins);
+  pop.dataset.for = c + ins; pop._t = t; pop.hidden = false;
+  const m = document.getElementById('main').getBoundingClientRect(), r = t.getBoundingClientRect();
+  let x = r.left - m.left + r.width / 2 - pop.offsetWidth / 2; x = Math.max(6, Math.min(m.width - pop.offsetWidth - 6, x));
+  let y = r.bottom - m.top + 6; if (y + pop.offsetHeight > m.height - 10) y = r.top - m.top - pop.offsetHeight - 6;
+  pop.style.left = x + 'px'; pop.style.top = y + 'px';
+});
+document.getElementById('scroll').addEventListener('scroll', () => { document.getElementById('cpop').hidden = true; });
 
 // playlists
 const PLAYLISTS = ['Shabbos table', 'Kumzitz', 'Slow songs'];
