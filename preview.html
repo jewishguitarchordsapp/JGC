@@ -23,7 +23,9 @@
   .device{position:relative;overflow:hidden;background:var(--bg);box-shadow:0 8px 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
   .device.phone{width:390px;max-width:100%;height:780px;border-radius:28px;border:8px solid #1f2a30}
   .device.desktop{width:100%;max-width:1280px;height:calc(100vh - 110px);min-height:560px;border-radius:10px}
-  @media (max-width:520px){ .pv-bar{display:none} .stage{padding:0} .device.phone{width:100%;height:100vh;border:0;border-radius:0} }
+  /* On a real phone: fill the visible screen exactly (100dvh), so the video bar and
+     buttons sit on the bottom edge and never need scrolling to reach */
+  @media (max-width:520px){ .pv-bar{display:none} .stage{padding:0} .device.phone{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;border:0;border-radius:0} }
 
   .topbar{flex:none;display:flex;align-items:center;gap:14px;height:56px;padding:0 16px;background:var(--teal);color:#fff}
   .logo{font-weight:800;font-size:18px;white-space:nowrap}
@@ -78,6 +80,11 @@
   .keyctl .kv{font-size:17px}
   .keyctl .kc{font-size:12px;font-weight:600;color:var(--muted)}
   .keyctl .car{font-size:11px;color:var(--muted)}
+  .controls.display{margin-top:0;flex-wrap:wrap}
+  .ctl.sel{padding:3px 4px}
+  .ctl.sel select{border:0;background:transparent;font:inherit;font-weight:700;font-size:14px;color:var(--teal-dark);height:36px;padding:0 4px;cursor:pointer}
+  .ctl .tg.on{background:var(--teal);color:#fff}
+  .ctl .tg.on:hover{background:var(--teal)}
   .ctl .sq{font-size:16px;padding:0 12px}
   .ctl .sq svg{width:20px;height:20px}
   .ctl .sq.off{color:#9aa5a8}
@@ -106,9 +113,14 @@
   .pill.playing .sp{display:flex}
   .pill .sp button{padding:0;width:34px;font-size:18px}
   .pill .spv{font-size:13px;text-align:center;color:#cfe6e6;padding:0 2px;white-space:nowrap}
-  .pill.collapsed .sp,.pill.collapsed .go-label,.pill.collapsed .more{display:none}
-  .pill .rec-dot{display:none;color:#ff6b6b;font-size:12px;padding:0 8px}
-  .pill.recording .rec-dot{display:inline}
+  .pill .pi{padding:0 9px;display:inline-flex;align-items:center;gap:3px;opacity:.85}
+  .pill .pi svg{width:19px;height:19px}
+  .pill .pi.on{opacity:1;background:rgba(255,255,255,.16)}
+  .pill .pnum{font-size:11px}
+  .pill #recBtn.on{color:#ff8a80;opacity:1;background:rgba(255,255,255,.12)}
+  .pill .rtime{font-size:12px}
+  .pill .col{font-size:18px;padding:0 10px}
+  .pill.collapsed .sp,.pill.collapsed .go-label,.pill.collapsed #waitBtn,.pill.collapsed #recBtn:not(.on){display:none}
   .countdown{position:absolute;inset:0;display:grid;place-items:center;font-size:90px;font-weight:800;color:var(--teal);background:rgba(245,246,247,.55);z-index:15;pointer-events:none}
 
   .dock{position:absolute;left:0;right:0;bottom:0;background:var(--dock);color:#fff;display:none;align-items:center;gap:10px;padding:8px 10px;z-index:6;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
@@ -155,7 +167,34 @@
   .drawer .di{padding:12px 6px;border-bottom:1px solid var(--border);font-weight:600;cursor:pointer}
   .toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:var(--dock);color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
   .toast.show{opacity:1}
+  .print-preview-overlay{position:fixed;inset:0;background:#54605f;z-index:110;overflow-y:auto}
+  .print-preview-toolbar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--border);padding:10px 14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;z-index:1}
+  .ppt-row{display:flex;align-items:center;gap:6px}
+  .ppt-label{font-size:12.5px;color:var(--muted);font-weight:600}
+  .ppt-val{width:26px;text-align:center;font-size:13px;color:#444}
+  .stepper-btn{width:28px;height:28px;border-radius:7px;border:1px solid #d7dcdd;background:#fff;color:var(--teal-dark);font-size:15px;font-weight:700;cursor:pointer}
+  .stepper-btn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .pbtn{border:1px solid var(--teal);background:#fff;color:var(--teal-dark);border-radius:7px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .pbtn.on,.pbtn.fill{background:var(--teal);color:#fff}
+  .print-page-wrap{display:flex;justify-content:center;padding:22px 14px 60px}
+  .print-page{background:#fff;width:8.5in;max-width:100%;min-height:11in;padding:0.75in;box-shadow:0 6px 24px rgba(0,0,0,.3);border-radius:4px}
+  .print-page.a4{width:210mm;min-height:297mm}
+  .print-header{border-bottom:2px solid #222;padding-bottom:10px;margin-bottom:14px}
+  .print-title{font-size:22px;font-weight:800;color:#111}
+  .print-meta{font-size:14px;color:#444;margin-top:3px}
+  .print-body{font-family:"Courier New",monospace;direction:rtl;text-align:right;line-height:1.35}
+  .print-body.two{column-count:2;column-gap:28px;column-rule:1px solid #ddd}
+  .print-body .c{color:#c0392b;font-weight:700;white-space:pre;direction:ltr;text-align:right}
+  .print-body .l{white-space:pre;margin-bottom:6px;break-inside:avoid}
+  .print-body.bold .l{font-weight:700}
+  .print-body .gap{height:12px}
   @media print{
+    .print-preview-overlay:not([hidden]) ~ *{display:none !important}
+    body:has(.print-preview-overlay:not([hidden])) .stage{display:none !important}
+    .print-preview-overlay{position:static !important;background:none !important;overflow:visible !important}
+    .print-preview-toolbar{display:none !important}
+    .print-page-wrap{padding:0 !important;display:block !important}
+    .print-page{box-shadow:none !important;width:auto !important;min-height:0 !important;padding:0 !important}
     body{background:#fff} .pv-bar,.topbar,.side,.song-top,.controls,.pill,.dock,.diags,.chips,.end,.sheet,.sheet-bg,.drawer,.toast{display:none !important}
     .stage{padding:0} .device{box-shadow:none;border:0 !important;height:auto !important;width:100% !important;overflow:visible} .scroll{overflow:visible} .chart{border:0}
   }
@@ -165,7 +204,7 @@
 <div class="pv-bar">
   <b>Preview as:</b>
   <div class="seg"><button id="vPhone" class="on" onclick="setView('phone')">Phone</button><button id="vDesk" onclick="setView('desktop')">Computer</button></div>
-  <div class="pv-note">Everything works here except saving: try the icons (hold one to see its name), ‹ ›, the key control, the chord-pictures button, Aa, Auto-scroll and ⋯. Nothing here changes your app.</div>
+  <div class="pv-note">Everything works here except saving: the icons (hold one to see its name), ‹ ›, the key control, the chord dropdown, A− A+ B and the chords button, and Auto-scroll with its delay, mic and ‹ buttons. Nothing here changes your app.</div>
 </div>
 <div class="stage">
   <div class="device phone" id="dev">
@@ -190,14 +229,17 @@
                 <span class="ic" data-name="Add to playlist" onclick="openSheet('plSheet')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h12M3 12h12M3 18h8M18 14v6M15 17h6"/></svg></span>
                 <span class="ic" id="ytBtn" data-name="Play the video" onclick="toggleDock()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.7 3-5.7 3z"/></svg></span>
                 <span class="ic" data-name="Suggest a fix" onclick="openFix()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
-                <span class="ic" data-name="Print" onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg></span>
+                <span class="ic" data-name="Print" onclick="openPrint()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg></span>
               </div>
             </div>
             <div class="titles"><h1 id="sTitle"></h1><div class="he" id="sHe"></div><div class="by" id="sBy"></div></div>
             <div class="controls">
               <div class="ctl keyctl"><button onclick="tr(-1)" title="Lower key">−</button><button class="mid" onclick="openSheet('keySheet')" title="Key &amp; capo"><span class="kv" id="keyV"></span><span class="kc" id="keyCapo"></span><span id="keyLock" hidden>🔒</span><span class="car">▾</span></button><button onclick="tr(1)" title="Raise key">+</button></div>
-              <div class="ctl"><button class="sq" id="diagBtn" onclick="openSheet('diagSheet')" title="Chord pictures"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 8h14M9.7 3v18M14.3 3v18M5 13h14M5 17.5h14"/><circle cx="9.7" cy="10.5" r="1.4" fill="currentColor"/><circle cx="14.3" cy="15.2" r="1.4" fill="currentColor"/></svg></button></div>
-              <div class="ctl"><button class="sq" onclick="openSheet('textSheet')" title="Text">Aa</button></div>
+            </div>
+            <div class="controls display">
+              <label class="ctl sel" title="Chord pictures"><select id="instSel" onchange="setInst(this.value)"><option value="guitar">Guitar</option><option value="ukulele">Ukulele</option><option value="piano">Piano</option><option value="names">Names</option><option value="off">Off</option></select></label>
+              <div class="ctl"><button onclick="font(-1)" title="Smaller text">A−</button><button onclick="font(1)" title="Bigger text">A+</button></div>
+              <div class="ctl"><button id="boldBtn" class="tg" onclick="toggleBold()" title="Bold lyrics" style="font-weight:800">B</button><button id="chBtn" class="tg on" onclick="toggleChords()" title="Show / hide chords"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button></div>
             </div>
             <div class="diags" id="diags"></div>
             <div class="chips" id="chips" hidden></div>
@@ -208,8 +250,9 @@
         <div class="pill" id="pill">
           <button class="go" id="goBtn" onclick="togglePlay()">▶ <span class="go-label">Auto-scroll</span></button>
           <div class="sp"><button onclick="speed(-1)" title="Slower">−</button><span class="spv" id="spV">Speed 5</span><button onclick="speed(1)" title="Faster">+</button></div>
-          <span class="rec-dot" id="recDot">● REC</span>
-          <button class="more" onclick="openSheet('playSheet')" title="Auto-scroll options" style="padding:0 12px;font-size:17px;letter-spacing:1px">⋯</button>
+          <button class="pi" id="waitBtn" onclick="toggleWait()" title="Wait 5 seconds before scrolling"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="pnum">5</span></button>
+          <button class="pi" id="recBtn" onclick="toggleRec()" title="Record yourself playing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><span class="rtime" id="recTime"></span></button>
+          <button class="pi col" id="colBtn" onclick="toggleCollapse()" title="Make smaller">‹</button>
         </div>
         <div class="countdown" id="countdown" hidden></div>
         <div class="dock" id="dock">
@@ -233,27 +276,10 @@
           <div class="srow"><span class="lab">Capo<span class="sub">Same sound - easier or different chord shapes <span class="slink" onclick="setCapo(S().capo)">original</span> <span class="slink" onclick="setCapo(0)">no capo</span></span></span><span class="step"><button onclick="capo(-1)">−</button><span class="v" id="sCapo"></span><button onclick="capo(1)">+</button></span></div>
           <div class="srow"><span class="lab">My capo<span class="sub">Just a note for you - the chords don't change</span></span><span class="step"><button onclick="myCapo(-1)">−</button><span class="v" id="sMy"></span><button onclick="myCapo(1)">+</button></span></div>
         </div>
-        <div class="sheet" id="diagSheet">
-          <div class="grab"></div><h3>Chord pictures</h3>
-          <div class="opt" data-v="guitar" onclick="setInst('guitar')"><span class="rad"></span>Guitar</div>
-          <div class="opt" data-v="ukulele" onclick="setInst('ukulele')"><span class="rad"></span>Ukulele<span class="sub">shows the chord that sounds</span></div>
-          <div class="opt" data-v="piano" onclick="setInst('piano')"><span class="rad"></span>Piano<span class="sub">shows the chord that sounds</span></div>
-          <div class="opt" data-v="names" onclick="setInst('names')"><span class="rad"></span>Chord names only</div>
-          <div class="opt" data-v="off" onclick="setInst('off')"><span class="rad"></span>Off<span class="sub">nothing above the song</span></div>
-        </div>
-        <div class="sheet" id="textSheet">
-          <div class="grab"></div><h3>Text</h3>
-          <div class="srow"><span class="lab">Text size</span><span class="step"><button onclick="font(-1)">A−</button><span class="v" id="sSize">0</span><button onclick="font(1)">A+</button></span></div>
-          <div class="srow"><span class="lab">Bold lyrics</span><button class="tog" id="boldTog" onclick="toggleBold()"></button></div>
-          <div class="srow"><span class="lab">Show chords<span class="sub">Off = lyrics only</span></span><button class="tog on" id="chTog" onclick="toggleChords()"></button></div>
-        </div>
-        <div class="sheet" id="playSheet">
-          <div class="grab"></div><h3>Auto-scroll</h3>
-          <div class="srow"><span class="lab">Speed</span><span class="step"><button onclick="speed(-1)">−</button><span class="v" id="sSpd">5</span><button onclick="speed(1)">+</button></span></div>
-          <div class="srow"><span class="lab">Wait 5 seconds before starting<span class="sub">Time to pick up your guitar</span></span><button class="tog" id="waitTog" onclick="this.classList.toggle('on')"></button></div>
-          <div class="srow"><span class="lab">Record yourself playing<span class="sub" id="recSub">Uses your microphone</span></span><button class="sbtn" id="recBtn" onclick="toggleRec()">● Record</button></div>
-          <div id="recResult" hidden style="padding:6px 0 4px"><audio id="recAudio" controls style="width:100%"></audio><div class="sheet-actions"><a class="sbtn" id="recSave" download="my-recording.webm">Save</a><button class="sbtn" onclick="discardRec()">Delete</button></div></div>
-          <div class="srow"><span class="lab">Make the button smaller</span><button class="tog" id="colTog" onclick="toggleCollapse()"></button></div>
+        <div class="sheet" id="recSheet">
+          <div class="grab"></div><h3>Your recording</h3>
+          <audio id="recAudio" controls style="width:100%"></audio>
+          <div class="sheet-actions"><button class="sbtn" onclick="discardRec()">Delete</button><a class="sbtn fill" id="recSave" download="my-recording.webm" style="text-decoration:none">Save</a></div>
         </div>
         <div class="sheet" id="plSheet">
           <div class="grab"></div><h3>Add to playlist</h3>
@@ -273,6 +299,16 @@
       </div>
     </div>
   </div>
+</div>
+<div class="print-preview-overlay" id="printOv" hidden>
+  <div class="print-preview-toolbar">
+    <div class="ppt-row"><span class="ppt-label">Font</span><button class="stepper-btn" onclick="pFont(-1)">A&#8595;</button><span class="ppt-val" id="pFontV">17</span><button class="stepper-btn" onclick="pFont(1)">A&#8593;</button><button class="stepper-btn" id="pBold" onclick="pBoldT()" style="font-weight:700">B</button></div>
+    <div class="ppt-row"><span class="ppt-label">Capo</span><button class="stepper-btn" onclick="pCapo(-1)">−</button><span class="ppt-val" id="pCapoV">2</span><button class="stepper-btn" onclick="pCapo(1)">+</button></div>
+    <div class="ppt-row"><span class="ppt-label">Columns</span><button class="pbtn on" id="pc1" onclick="pCols(1)">1</button><button class="pbtn" id="pc2" onclick="pCols(2)">2</button></div>
+    <div class="ppt-row"><span class="ppt-label">Paper</span><button class="pbtn on" id="ppL" onclick="pPaper('letter')">8.5 × 11</button><button class="pbtn" id="ppA" onclick="pPaper('a4')">A4</button></div>
+    <div class="ppt-row" style="margin-left:auto"><button class="pbtn" onclick="closePrint()">Cancel</button><button class="pbtn" onclick="window.print()">Save as PDF</button><button class="pbtn fill" onclick="window.print()">Print</button></div>
+  </div>
+  <div class="print-page-wrap"><div class="print-page" id="printPage"></div></div>
 </div>
 <script>
 // Two sample songs: traditional texts, chords for illustration only.
@@ -681,7 +717,6 @@ function render(){
   document.getElementById('keyCapo').textContent = st.capo ? 'capo ' + st.capo : 'no capo';
   document.getElementById('sCapo').textContent = st.capo;
   document.getElementById('sMy').textContent = st.myCapo == null ? '–' : st.myCapo;
-  document.getElementById('sSize').textContent = (step > 0 ? '+' : '') + step;
   document.getElementById('keyLock').hidden = !st.locked;
   document.getElementById('lockTog').classList.toggle('on', st.locked);
   document.getElementById('favBtn').classList.toggle('on', st.fav);
@@ -690,8 +725,7 @@ function render(){
   document.getElementById('diags').innerHTML = (inst === 'guitar' || inst === 'ukulele' || inst === 'piano') ? used.map(c => inst === 'guitar' ? chordDiagramPopoverHtml(c) : instrumentChordPopoverHtml_(c, inst)).join('') : '';
   document.getElementById('diags').hidden = !(inst === 'guitar' || inst === 'ukulele' || inst === 'piano');
   document.getElementById('chips').hidden = inst !== 'names';
-  document.getElementById('diagBtn').classList.toggle('off', inst === 'off');
-  document.querySelectorAll('#diagSheet .opt').forEach(o => o.classList.toggle('on', o.dataset.v === inst));
+  document.getElementById('instSel').value = inst;
   document.getElementById('dTitle').textContent = s.title; document.getElementById('dSub').textContent = s.artist;
   document.getElementById('ytOpen').href = 'https://www.youtube.com/watch?v=' + s.video;
   document.getElementById('fxTitle').value = s.title; document.getElementById('fxArtist').value = s.artist;
@@ -703,9 +737,9 @@ function setCapo(n){ ST().capo = n; render(); }
 function myCapo(d){ const st = ST(); st.myCapo = st.myCapo == null ? (d > 0 ? 1 : null) : (st.myCapo + d < 0 ? null : Math.min(11, st.myCapo + d)); render(); }
 function toggleLock(){ ST().locked = !ST().locked; render(); toast(ST().locked ? 'This song will open in ' + formatChordSymbol(soundingKey()) + ' next time' : 'Key lock off'); }
 function font(d){ step = Math.max(-4, Math.min(8, step + d)); render(); }
-function toggleBold(){ const t = document.getElementById('boldTog'); t.classList.toggle('on'); document.getElementById('chart').classList.toggle('bold', t.classList.contains('on')); }
-function toggleChords(){ const t = document.getElementById('chTog'); t.classList.toggle('on'); document.getElementById('chart').classList.toggle('no-chords', !t.classList.contains('on')); }
-function setInst(k){ inst = k; render(); setTimeout(closeSheet, 150); }
+function toggleBold(){ const t = document.getElementById('boldBtn'); t.classList.toggle('on'); document.getElementById('chart').classList.toggle('bold', t.classList.contains('on')); }
+function toggleChords(){ const t = document.getElementById('chBtn'); t.classList.toggle('on'); document.getElementById('chart').classList.toggle('no-chords', !t.classList.contains('on')); toast(t.classList.contains('on') ? 'Chords shown' : 'Lyrics only'); }
+function setInst(k){ inst = k; render(); }
 function toggleFav(){ ST().fav = !ST().fav; render(); toast(ST().fav ? 'Added to favorites ♥' : 'Removed from favorites'); }
 function openFix(){ openSheet('fixSheet'); }
 
@@ -755,7 +789,7 @@ function setPillState(){ document.getElementById('pill').classList.toggle('playi
 function togglePlay(){
   const cd = document.getElementById('countdown');
   if (cdT) { clearInterval(cdT); cdT = null; cd.hidden = true; setPillState(); return; }
-  if (!playing && document.getElementById('waitTog').classList.contains('on')) {
+  if (!playing && waitOn) {
     let n = 5; cd.textContent = n; cd.hidden = false;
     cdT = setInterval(() => { n--; if (n > 0) { cd.textContent = n; return; } clearInterval(cdT); cdT = null; cd.hidden = true; startScroll(); }, 1000);
     setPillState(); return;
@@ -764,12 +798,14 @@ function togglePlay(){
 }
 function startScroll(){ playing = true; last = 0; raf = requestAnimationFrame(tick); setPillState(); }
 function stopScroll(){ playing = false; cancelAnimationFrame(raf); setPillState(); }
+let waitOn = false;
+function toggleWait(){ waitOn = !waitOn; document.getElementById('waitBtn').classList.toggle('on', waitOn); toast(waitOn ? 'Waits 5 seconds before scrolling' : 'Starts right away'); }
 function speed(d){
   spd = Math.max(0.2, Math.min(3, Math.round((spd + d * 0.2) * 10) / 10));
   const lvl = Math.round(spd / 0.2);
-  document.getElementById('spV').textContent = 'Speed ' + lvl; document.getElementById('sSpd').textContent = lvl;
+  document.getElementById('spV').textContent = 'Speed ' + lvl;
 }
-function toggleCollapse(){ const on = document.getElementById('pill').classList.toggle('collapsed'); document.getElementById('colTog').classList.toggle('on', on); }
+function toggleCollapse(){ const on = document.getElementById('pill').classList.toggle('collapsed'); const b = document.getElementById('colBtn'); b.textContent = on ? '›' : '‹'; b.title = on ? 'Show all' : 'Make smaller'; }
 
 // recording (real - uses the microphone)
 let rec = null, recChunks = [], recStart = 0, recTimer = null;
@@ -783,20 +819,39 @@ async function toggleRec(){
       stream.getTracks().forEach(t => t.stop()); clearInterval(recTimer);
       const blob = new Blob(recChunks, { type: rec.mimeType || 'audio/webm' }); const url = URL.createObjectURL(blob);
       document.getElementById('recAudio').src = url; document.getElementById('recSave').href = url;
-      document.getElementById('recResult').hidden = false;
-      rec = null; recUi(); openSheet('playSheet');
+      rec = null; recUi(); openSheet('recSheet');
     };
     rec.start(); recStart = Date.now(); recTimer = setInterval(recUi, 500); recUi();
-    if (!playing && !cdT) togglePlay(); closeSheet(); toast('Recording… tap ⋯ to stop');
+    toast('Recording… tap the mic again to stop');
   } catch (e) { toast('Microphone not available'); }
 }
 function recUi(){
   const on = !!rec, sec = on ? Math.floor((Date.now() - recStart) / 1000) : 0;
-  document.getElementById('recBtn').textContent = on ? '■ Stop ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : '● Record';
-  document.getElementById('recBtn').classList.toggle('rec-on', on);
-  document.getElementById('pill').classList.toggle('recording', on);
+  document.getElementById('recBtn').classList.toggle('on', on);
+  document.getElementById('recTime').textContent = on ? Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') : '';
 }
-function discardRec(){ document.getElementById('recResult').hidden = true; document.getElementById('recAudio').removeAttribute('src'); toast('Recording deleted'); }
+function discardRec(){ closeSheet(); document.getElementById('recAudio').removeAttribute('src'); toast('Recording deleted'); }
+
+// Print - opens the same print preview the app has now
+let pst = { font: 0, bold: false, cols: 1, paper: 'letter', capo: 2 };
+function openPrint(){ pst.capo = ST().capo; document.getElementById('printOv').hidden = false; renderPrint(); }
+function closePrint(){ document.getElementById('printOv').hidden = true; }
+function renderPrint(){
+  const s = S(), shift = ST().transpose + s.capo - pst.capo;
+  let body = '';
+  s.verses.forEach(v => { body += v ? `<div class="c">${shiftChord(v[0], shift)}</div><div class="l">${v[1]}</div>` : '<div class="gap"></div>'; });
+  document.getElementById('printPage').className = 'print-page' + (pst.paper === 'a4' ? ' a4' : '');
+  document.getElementById('printPage').innerHTML = `<div class="print-header"><div class="print-title">${escapeHtml(s.title)}</div><div class="print-meta">${escapeHtml(s.artist)}${pst.capo ? ' &middot; Capo ' + pst.capo : ''}</div></div><div class="print-body${pst.cols === 2 ? ' two' : ''}${pst.bold ? ' bold' : ''}" style="font-size:${17 + pst.font}px">${body}</div>`;
+  document.getElementById('pFontV').textContent = 17 + pst.font; document.getElementById('pCapoV').textContent = pst.capo;
+  document.getElementById('pBold').classList.toggle('on', pst.bold);
+  document.getElementById('pc1').classList.toggle('on', pst.cols === 1); document.getElementById('pc2').classList.toggle('on', pst.cols === 2);
+  document.getElementById('ppL').classList.toggle('on', pst.paper === 'letter'); document.getElementById('ppA').classList.toggle('on', pst.paper === 'a4');
+}
+function pFont(d){ pst.font = Math.max(-4, Math.min(8, pst.font + d)); renderPrint(); }
+function pBoldT(){ pst.bold = !pst.bold; renderPrint(); }
+function pCols(n){ pst.cols = n; renderPrint(); }
+function pPaper(p){ pst.paper = p; renderPrint(); }
+function pCapo(d){ pst.capo = Math.max(0, Math.min(11, pst.capo + d)); renderPrint(); }
 
 // YouTube: small player at the bottom; opening it starts the video.
 function ytCmd(func){ const f = document.querySelector('#player iframe'); if (f) f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); }
