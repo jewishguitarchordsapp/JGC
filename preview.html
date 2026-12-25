@@ -41,6 +41,8 @@
   .bottomnav span.on{opacity:1;font-weight:700;background:rgba(255,255,255,.14)}
   .bottomnav svg{width:20px;height:20px}
   .device.desktop .bottomnav{display:none}
+  /* the bottom bar shows on list screens only - the song page gets the whole screen */
+  .device.phone:not(.list-open) .bottomnav{display:none}
   /* phone: the list is its own screen (same panel the computer shows on the left) */
   .device.phone.list-open .side{display:flex;position:absolute;left:0;right:0;top:56px;bottom:56px;width:auto;border:0;z-index:12}
   .backlink{display:none;font-size:14px;color:var(--teal-dark);text-decoration:none;font-weight:600;margin-bottom:6px;cursor:pointer}
@@ -110,7 +112,13 @@
   .controls.one .keyctl .kc{font-size:10px;white-space:nowrap}
   .yours{font-size:12px;color:var(--teal);line-height:1}
   .controls.one .keyctl .mid{position:relative}
-  .kline{display:inline-flex;align-items:center;gap:3px}
+  .kline{display:inline-flex;align-items:center;position:relative}
+  .kline .yours{position:absolute;right:100%;margin-right:2px}
+  .controls.one .keyctl .mid{text-align:center;justify-content:center;align-items:center}
+  .device.phone .controls.one{gap:5px}
+  .device.phone .controls.one .keyctl{flex:1 1 0;min-width:102px}
+  .device.phone .controls.one .sel select{max-width:68px}
+  .device.phone .controls.one .ctl button{min-width:28px}
   .keypop{position:absolute;z-index:30;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:12px;width:250px}
   .keypop .kp-t{font-size:13px;margin-bottom:8px}
   .keypop .kp-t b{color:var(--teal-dark)}
@@ -261,7 +269,7 @@
   <div class="device phone" id="dev">
     <div class="topbar">
       <button class="burger" onclick="openDrawer()" aria-label="Menu">☰</button>
-      <span class="logo">JGC App</span>
+      <span class="logo" onclick="goWelcome()" style="cursor:pointer" title="Home">JGC App</span>
       <div class="top-search">⌕ <span>Search songs, artists, lyrics…</span></div>
       <div class="topnav"><span onclick="toast('Songs')">Songs</span><span onclick="toast('Browse')">Browse</span><span onclick="toast('Playlists')">Playlists</span><span onclick="toast('Contact')">Contact</span></div>
     </div>
@@ -295,7 +303,7 @@
             </div>
             <div class="titles"><h1 id="sTitle"></h1><div class="by"><a id="sBy" href="#" onclick="goArtist();return false" title="See all songs by this artist"></a></div></div>
             <div class="controls one">
-              <div class="ctl keyctl"><button onclick="tr(-1)" title="Lower key">−</button><button class="mid" onclick="openKeyPop()" title="Key &amp; capo"><span class="kline"><span class="yours" id="keyYours" hidden title="Your saved key &amp; capo">♥</span><span class="kv" id="keyV"></span></span><span class="kc" id="keyCapo"></span></button><button onclick="tr(1)" title="Raise key">+</button></div>
+              <div class="ctl keyctl"><button onclick="tr(-1)" title="Transpose down (lower key)">−</button><button class="mid" onclick="openKeyPop()" title="Key &amp; capo"><span class="kline"><span class="yours" id="keyYours" hidden title="Your saved key &amp; capo">♥</span><span class="kv" id="keyV"></span></span><span class="kc" id="keyCapo"></span></button><button onclick="tr(1)" title="Transpose up (higher key)">+</button></div>
               <label class="ctl sel" title="Chord pictures"><select id="instSel" onchange="setInst(this.value)"><option value="guitar">Guitar</option><option value="ukulele">Ukulele</option><option value="piano">Piano</option><option value="names">Names</option><option value="off">Off</option></select></label>
               <div class="ctl"><button onclick="font(-1)" title="Smaller text">A−</button><button onclick="font(1)" title="Bigger text">A+</button></div>
               <div class="ctl"><button id="boldBtn" class="tg" onclick="toggleBold()" title="Bold lyrics" style="font-weight:800">B</button></div>
@@ -326,6 +334,7 @@
         <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
         <div class="drawer" id="drawer">
           <div style="font-weight:800;margin-bottom:10px">JGC App</div>
+          <div class="di" onclick="closeSheet();goWelcome()">Home</div><div class="di" onclick="closeSheet();openListScreen('songs')">Songs</div><div class="di" onclick="closeSheet();openListScreen('browse')">Browse</div><div class="di" onclick="closeSheet();openListScreen('pl')">Playlists</div><div class="di" onclick="toast('Contact')">Contact</div>
           <div class="di" onclick="toast('Tuner')">Tuner</div><div class="di" onclick="toast('Profile')">Profile</div><div class="di" onclick="toast('Settings')">Settings</div>
         </div>
 
@@ -837,9 +846,9 @@ function renderKeyPop(){
   const orig = formatChordSymbol(shiftChord(s.shapeKey, s.capo)) + (s.capo ? ' · capo ' + s.capo : ' · no capo');
   const mine = formatChordSymbol(soundingKey()) + (st.capo ? ' · capo ' + st.capo : ' · no capo');
   pop.innerHTML = (st.saved
-      ? `<div class="kp-t">♥ Saved for you: <b>${mine}</b></div><button class="sbtn fill" style="width:100%" onclick="backToOriginal()">Back to the original (${orig})</button>`
+      ? `<div class="kp-t">♥ Yours: <b>${mine}</b><br><span style="color:var(--muted);font-size:12px">Original: ${orig}</span></div><button class="sbtn fill" style="width:100%" onclick="backToOriginal()">Back to original</button>`
       : `<div class="kp-t">This is the original: <b>${orig}</b><br><span style="color:var(--muted);font-size:12px">Use − / + to change the key. Your change is saved automatically.</span></div>`)
-    + `<div class="kp-capo"><span>Capo</span><span class="step"><button onclick="capo(-1)">−</button><span class="v">${st.capo}</span><button onclick="capo(1)">+</button></span></div>`;
+    + `<div class="kp-capo"><span>Capo <span style="font-size:11px">(same key, other chords)</span></span><span class="step"><button onclick="capo(-1)">−</button><span class="v">${st.capo}</span><button onclick="capo(1)">+</button></span></div>`;
 }
 document.addEventListener('click', e => { const pop = document.getElementById('keypop'); if (!pop.hidden && !e.target.closest('#keypop') && !e.target.closest('.keyctl .mid')) pop.hidden = true; });
 function backToOriginal(){ const st = ST(); st.transpose = 0; st.capo = S().capo; st.saved = false; st.matching = null; document.getElementById('keypop').hidden = true; render(); toast('Back to the original'); }
@@ -951,6 +960,7 @@ function goArtist(){
 function tagFor(i){ const s = SONGS[i], st = state[i]; return '♥ ' + formatChordSymbol(shiftChord(s.shapeKey, s.capo + st.transpose)) + ' · ' + (st.capo ? 'capo ' + st.capo : 'no capo'); }
 // Phone: the bottom bar opens the list screen; tapping a song goes back to the song.
 function openListScreen(mode){ sideMode = mode; openList_ = true; document.getElementById('dev').classList.add('list-open'); renderSide(); syncBottom(); }
+function goWelcome(){ closeList(); toast('Goes to your welcome page (as it is now)'); }
 function closeList(){ openList_ = false; document.getElementById('dev').classList.remove('list-open'); syncBottom(); }
 let openList_ = false;
 function syncBottom(){ document.querySelectorAll('#bottomNav span').forEach(x => x.classList.toggle('on', openList_ && x.dataset.t === sideMode)); }
