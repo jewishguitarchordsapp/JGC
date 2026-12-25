@@ -103,9 +103,125 @@
   .fs-n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;}
   .req-hint{font-size:12px;color:var(--teal-dark);margin:-2px 0 5px;}
   .req-dup{background:#fff7e0;border:1px solid #f0d58a;color:#6b4e00;border-radius:8px;padding:8px 10px;font-size:13px;margin:8px 0 2px;line-height:1.45;}
+  .req-xfilters{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:6px;}
+  .req-xf{cursor:pointer;border:1px solid var(--border);margin:0;}
+  .req-xf.on{background:var(--teal);border-color:var(--teal);color:#fff;}
   .req-dup-badge,.req-inapp-badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;cursor:pointer;font-family:inherit;line-height:1.5;}
   .req-dup-badge{background:#e8f1ff;border:1px solid #9cbcf0;color:#1d4ea8;}
   .req-inapp-badge{background:#fff3d6;border:1px solid #e9c46a;color:#8a5a00;}
+  /* ---- new design (testing) ---- */
+  .nd-side{position:fixed;left:0;top:var(--nd-head-h,56px);bottom:0;width:300px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:15}
+  body.nd-wide main#app{margin-left:300px}
+  body.nd-wide footer{margin-left:300px}
+  body.nd-wide .nd-pill{left:calc(50% + 150px)}
+  body.nd-wide .nd-dock{left:300px}
+  .nd-stabs{display:flex;gap:4px;margin:12px;padding:4px;background:rgba(127,127,127,.1);border-radius:10px}
+  .nd-stabs button{flex:1;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;padding:7px 0;border-radius:8px;color:var(--muted);cursor:pointer}
+  .nd-stabs button.on{background:var(--card);color:var(--teal-dark);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .nd-stools{padding:0 12px 8px}
+  .nd-stools input{width:100%;box-sizing:border-box;margin:0 0 6px}
+  .nd-sfilters{display:flex;gap:6px}
+  .nd-sfilters select{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:6px 4px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--teal-dark)}
+  .nd-sactive{font-size:12px;color:var(--muted);margin-top:6px}
+  .nd-slist{flex:1;overflow:auto;padding:0 10px 14px}
+  .nd-si{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;margin-bottom:1px}
+  .nd-si:hover{background:rgba(74,155,155,.10)}
+  .nd-si.on{background:rgba(74,155,155,.14);box-shadow:inset 3px 0 0 var(--teal)}
+  .nd-si .txt{min-width:0}
+  .nd-si .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nd-si .a{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nd-tag{flex:none;font-size:11px;font-weight:700;color:var(--teal-dark);background:rgba(74,155,155,.12);border-radius:999px;padding:2px 7px;white-space:nowrap}
+  .nd-tag sup{font-size:.75em;vertical-align:.4em;line-height:0}
+  .nd-smore{display:block;width:100%;margin:8px 0;border:1px solid var(--border);background:var(--card);color:var(--teal-dark);border-radius:9px;padding:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .nd-sgroup{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:12px 10px 4px}
+  .nd-srow{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+  .nd-srow:hover{background:rgba(74,155,155,.10)}
+  .nd-srow .n{color:var(--muted);font-size:12px}
+  .nd-srow.fav{font-weight:700}
+  .nd-srow.add{color:var(--teal-dark);font-weight:600}
+  .nd-contact{display:none;margin-left:auto;align-items:center;gap:5px;background:none;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .nd-contact svg{width:15px;height:15px}
+  .nd-tabs{display:none;gap:4px;margin:10px 12px 0;padding:4px;background:rgba(127,127,127,.1);border-radius:10px}
+  .nd-tabs button{flex:1;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;padding:8px 0;border-radius:8px;color:var(--muted);cursor:pointer}
+  .nd-tabs button.active{background:var(--card);color:var(--teal-dark);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .nd-song{max-width:760px;margin:0 auto;padding-bottom:calc(120px + var(--nd-dock-h,0px))}
+  .nd-song button,.nd-pill button,.nd-keypop button,.nd-dock button{touch-action:manipulation}
+  .nd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 6px}
+  .nd-navs{display:flex;gap:6px;min-height:34px}
+  .nd-nav{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--teal-dark);font-size:17px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .nd-nav:disabled{opacity:.35;cursor:default}
+  .nd-nav svg{width:16px;height:16px}
+  .nd-icons{display:flex;gap:2px}
+  .nd-ic{width:38px;height:38px;border:0;background:transparent;border-radius:10px;color:var(--teal-dark);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .nd-ic:hover{background:rgba(74,155,155,.12)}
+  .nd-ic svg{width:19px;height:19px}
+  .nd-ic.on{background:var(--teal);color:#fff}
+  .nd-ic.fav.on{background:transparent;color:var(--chord)}
+  .nd-ic.fav.on svg{fill:currentColor}
+  .nd-titles{text-align:center;margin-bottom:4px}
+  .nd-titles h2{margin:0;font-size:24px;line-height:1.2}
+  .nd-by{font-size:15px;margin-top:3px;font-weight:600}
+  .nd-admin{display:flex;gap:8px;justify-content:center;margin-top:8px}
+  .nd-admin .btn{padding:4px 12px;font-size:12.5px}
+  .nd-controls{display:flex;justify-content:center;gap:6px;margin:12px 0 10px;flex-wrap:nowrap}
+  .nd-ctl{display:inline-flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2px}
+  .nd-ctl button{border:0;background:transparent;min-width:30px;height:34px;border-radius:9px;font:inherit;font-size:14px;font-weight:700;color:var(--teal-dark);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+  .nd-ctl button:hover{background:rgba(74,155,155,.12)}
+  .nd-ctl button svg{width:18px;height:18px}
+  .nd-ctl .tg.on{background:var(--teal);color:#fff}
+  .nd-key{flex:1 1 0;max-width:240px;min-width:102px}
+  .nd-key>button:not(.mid){font-size:18px;width:30px}
+  .nd-key .mid{flex:1;flex-direction:column;gap:0;line-height:1.05;padding:0 2px;text-align:center}
+  .nd-key .kline{display:inline-flex;align-items:center;position:relative}
+  .nd-key .yours{position:absolute;right:100%;margin-right:2px;color:var(--teal);font-size:11px}
+  .nd-key .kv{font-size:15px}
+  .nd-key .kc{font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap}
+  @media (min-width:700px){ .nd-key .mid{flex-direction:row;gap:6px} .nd-key .kc{font-size:12px} }
+  .nd-sel{padding:2px 4px}
+  .nd-sel select{border:0;background:transparent;font:inherit;font-weight:700;font-size:13px;color:var(--teal-dark);height:34px;padding:0 2px;cursor:pointer;max-width:82px}
+  .nd-keypop{position:fixed;z-index:60;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:12px;width:250px}
+  .nd-keypop .kp-t{font-size:13px;margin-bottom:8px}
+  .nd-keypop .kp-t b{color:var(--teal-dark)}
+  .nd-keypop .kp-capo{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:12.5px;color:var(--muted);gap:8px}
+  .nd-step{display:inline-flex;align-items:center;gap:6px;flex:none}
+  .nd-step button{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--teal-dark);font-size:16px;font-weight:700;cursor:pointer}
+  .nd-diags{display:flex;gap:8px;overflow-x:auto;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:12px}
+  .nd-diags .chord-diagram-pop{flex:none;min-width:70px;padding:2px 4px}
+  .nd-diags svg{max-width:84px;height:auto}
+  .nd-diags .chord-diagram-note{display:none}
+  .nd-diags .chord-diagram-name{color:var(--chord)}
+  @media (max-width:600px){ .nd-diags{gap:4px;padding:6px 4px} .nd-diags .chord-diagram-pop{min-width:0;width:58px;padding:0} .nd-diags svg{width:56px;max-width:56px} .nd-diags .chord-diagram-name{font-size:12px} }
+  .nd-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0 12px}
+  .nd-chips .chip{background:var(--card);border-color:var(--border);color:var(--chord);font-weight:600}
+  .nd-chips sup{font-size:.72em;vertical-align:.45em;line-height:0}
+  #chartScroll.nd-chart{max-height:none;overflow:visible;padding:14px 10px 30px;border-radius:14px}
+  .nd-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--nd-dock-h,0px) + var(--nd-nav-h,0px) + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;background:#24393b;color:#fff;border-radius:999px;padding:5px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:45;white-space:nowrap}
+  .nd-pill button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:14px;height:38px;padding:0 13px;border-radius:999px;cursor:pointer}
+  .nd-pill .go{background:var(--teal)}
+  .nd-pill .sp{display:none;align-items:center;gap:2px}
+  .nd-pill.playing .sp{display:flex}
+  .nd-pill .sp button{padding:0;width:32px;font-size:18px}
+  .nd-pill .spv{font-size:13px;color:#cfe6e6;padding:0 2px}
+  .nd-pill .pi{padding:0 9px;display:inline-flex;align-items:center;gap:3px;opacity:.85}
+  .nd-pill .pi svg{width:19px;height:19px}
+  .nd-pill .pi.on{opacity:1;background:rgba(255,255,255,.16)}
+  .nd-pill .pnum{font-size:11px}
+  .nd-pill .rec.on{color:#ff8a80;opacity:1}
+  .nd-pill .more{font-size:11px;padding:0 3px;opacity:.6}
+  .nd-pill.show-more .more{transform:rotate(180deg);opacity:.9}
+  .nd-pill:not(.show-more) .rec:not(.on){display:none}
+  .nd-pill .col{font-size:18px;padding:0 10px}
+  .nd-pill.collapsed .sp,.nd-pill.collapsed .lab,.nd-pill.collapsed .wait,.nd-pill.collapsed .more,.nd-pill.collapsed .rec:not(.on){display:none}
+  .nd-dock{position:fixed;left:0;right:0;bottom:calc(var(--nd-nav-h,0px));background:#24393b;color:#fff;display:flex;align-items:center;gap:10px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:44;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+  .nd-player{flex:none;width:128px;height:72px;background:#000;border-radius:8px;position:relative;overflow:hidden}
+  .nd-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+  .nd-dinfo{flex:1;min-width:0}
+  .nd-dinfo .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nd-dinfo .s{font-size:12px;color:#9fb3bb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nd-match{display:flex;align-items:center;gap:8px;font-size:12px;color:#cfe6e6;margin-top:4px;flex-wrap:wrap}
+  .nd-match button{border:0;border-radius:8px;background:#e9c46a;color:#3b2f00;font:inherit;font-weight:700;font-size:12px;padding:4px 9px;cursor:pointer}
+  .nd-dbtns{display:flex;gap:6px}
+  .nd-db{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;height:34px;min-width:34px;padding:0 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
   .sf-hint{font-size:11px;font-weight:400;color:var(--muted);}
   .sf-sub{font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px;}
   .sf-lines{max-height:42vh;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--card,#fff);padding:4px 0;margin-bottom:8px;}
@@ -847,6 +963,12 @@
     footer{padding-bottom:80px;}
     .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--teal);border-top:none;z-index:20;padding:6px 2px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;}
     .toast{bottom:calc(68px + env(safe-area-inset-bottom));}
+    body.nd-on .bottom-nav{display:none !important;}
+    body.nd-on main{padding-bottom:20px;}
+    body.nd-on footer{padding-bottom:20px;}
+    body.nd-on .toast{bottom:calc(84px + env(safe-area-inset-bottom));}
+    body.nd-on .nd-contact{display:inline-flex;}
+    body.nd-on .nd-tabs:not([hidden]){display:flex;}
     .az-sidebar{max-height:min(60vh,420px);right:calc(2px + env(safe-area-inset-right));}
     .az-sidebar button{font-size:9.5px;padding:1px 3px;}
     .bottom-nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;color:rgba(255,255,255,0.85);font-size:10.5px;padding:4px 2px;flex:1;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;border-radius:10px;}
@@ -1584,6 +1706,18 @@ Object.assign(HE_UI, {
   "Categories (optional)": "קטגוריות (לא חובה)",
   "e.g. Chanukah, Slow": "למשל: חנוכה, איטי",
   "Lyrics (optional)": "מילים (לא חובה)",
+  "Auto-scroll": "גלילה אוטומטית",
+  "Back to original": "חזרה למקור",
+  "Guitar": "גיטרה", "Ukulele": "יוקלילי", "Piano": "פסנתר", "Names": "שמות", "Off": "כבוי",
+  "Search songs or artists…": "חיפוש שירים או אמנים…",
+  "Category": "קטגוריה", "Newest": "החדשים",
+  "Show more": "להציג עוד",
+  "+ New playlist": "+ פלייליסט חדש",
+  "Public playlists ›": "פלייליסטים ציבוריים ›",
+  "Categories": "קטגוריות", "Languages": "שפות",
+  "Matching the video": "תואם לסרטון",
+  "Match video": "התאמה לסרטון",
+  "Back to my key": "חזרה לסולם שלי",
   "Adding the lyrics will likely move your request higher up the list.": "הוספת המילים כנראה תקדם את הבקשה שלכם ברשימה.",
   "For Hebrew songs, please write the lyrics in Hebrew letters, not transliterated.": "בשירים בעברית, נא לכתוב את המילים באותיות עבריות ולא בתעתיק לאנגלית.",
   "Note (optional)": "הערה (לא חובה)",
@@ -6401,7 +6535,7 @@ function artistLinksHtml(artist, artistHebrew) {
   const heNames = uiLang === 'he' ? splitArtists(artistHebrew) : [];
   return names.map((a, i) => {
     const label = uiLang === 'he' ? ((heNames.length === names.length && heNames[i]) || artistLabel_(a)) : a;
-    return `<span class="backlink" onclick="event.stopPropagation();songTab='all';filters.artist='${a.replace(/'/g,"\\'")}';songListPage=0;goTo('list')">${escapeHtml(label)}</span>`;
+    return `<span class="backlink" onclick="event.stopPropagation();if(ndSideOn_()){ndShowArtist_('${a.replace(/'/g,"\\'")}');return;}songTab='all';filters.artist='${a.replace(/'/g,"\\'")}';songListPage=0;goTo('list')">${escapeHtml(label)}</span>`;
   }).join(', ');
 }
 
@@ -6659,7 +6793,33 @@ function renderBottomNav() {
     return `<button class="${navTabActive_(name)?'active':''}" data-tab="${name}" onclick="goTo('${name}')"><span class="nav-icon-wrap nav-badge-host">${icon}${navBadgeHtml_(name)}</span><span>${label}</span></button>`;
   }).join('');
 }
-function openMobileDrawer() { document.getElementById('mobileDrawer').classList.add('open'); renderMenuDrawerSettings_(); }
+function openMobileDrawer() { document.getElementById('mobileDrawer').classList.add('open'); renderMenuDrawerSettings_(); ndRenderDrawerNav_(); }
+// ---- new design (testing): phone navigation without the bottom bar ----
+// List screens get Songs / Browse / Playlists tabs at the top, the header
+// gets a small Contact button, and the ☰ menu lists every page.
+function ndRenderPhoneNav_() {
+  const on = newDesign_();
+  document.body.classList.toggle('nd-on', on);
+  let tabs = document.getElementById('ndTabs');
+  if (!tabs) { tabs = document.createElement('div'); tabs.id = 'ndTabs'; tabs.className = 'nd-tabs'; const app = document.getElementById('app'); if (app && app.parentNode) app.parentNode.insertBefore(tabs, app); }
+  const list = [['list', t('nav_list')], ['browse', t('nav_browse')], ['playlists', t('nav_playlists')]].concat(effectiveIsAdmin() ? [['admin', t('nav_admin')]] : []);
+  const showTabs = on && currentUser && ['list', 'browse', 'artists', 'categories', 'playlists', 'playlistDetail', 'admin'].includes(view.name);
+  tabs.hidden = !showTabs;
+  if (showTabs) tabs.innerHTML = list.map(([n, l]) => `<button class="${navTabActive_(n) ? 'active' : ''}" onclick="goTo('${n}')"><span class="nav-badge-host">${l}${navBadgeHtml_(n)}</span></button>`).join('');
+  let cb = document.getElementById('ndContactBtn');
+  if (on && currentUser) {
+    if (!cb) { cb = document.createElement('button'); cb.id = 'ndContactBtn'; cb.className = 'nd-contact'; cb.onclick = () => goTo('contact'); const ua = document.getElementById('userArea'); if (ua && ua.parentNode) ua.parentNode.insertBefore(cb, ua); }
+    cb.innerHTML = `<span class="nav-badge-host">${SVG_ICONS.contact || ''}${navBadgeHtml_('contact')}</span><span>${t('nav_contact')}</span>`;
+  } else if (cb) cb.remove();
+}
+function ndRenderDrawerNav_() {
+  const navEl = document.querySelector('.mobile-drawer-nav'); if (!navEl) return;
+  let box = document.getElementById('ndDrawerNav');
+  if (!newDesign_()) { if (box) box.remove(); return; }
+  if (!box) { box = document.createElement('div'); box.id = 'ndDrawerNav'; navEl.insertBefore(box, navEl.firstChild); }
+  const items = [['home', uiLang === 'he' ? 'דף הבית' : 'Home'], ['list', t('nav_list')], ['browse', t('nav_browse')], ['playlists', t('nav_playlists')], ['contact', t('nav_contact')]].concat(effectiveIsAdmin() ? [['admin', t('nav_admin')]] : []);
+  box.innerHTML = items.map(([n, l]) => `<button onclick="closeMobileDrawer();goTo('${n}')"><span class="mobile-drawer-nav-icon">${SVG_ICONS[n] || ''}</span><span>${l}</span></button>`).join('');
+}
 function closeMobileDrawer() { document.getElementById('mobileDrawer').classList.remove('open'); }
 
 /* ============================================================
@@ -7637,6 +7797,12 @@ function renderSettings_() {
         </span>
       </div>
     </div>
+    ${currentUser && currentUser.isAdmin ? `<div class="card" style="border:2px dashed var(--teal)">
+      <h3>Try the new design <span class="muted" style="font-size:12px;font-weight:400">(admins only)</span></h3>
+      <div class="settings-sub" style="margin:-4px 0 6px;">Turns on the new song page on this device, just for you. Everyone else keeps the current design. Step 1: the song page.</div>
+      <div class="adv-row instr-row" style="border:none;"><span class="adv-label">New design</span>
+        <span class="adv-controls instr-pills">${[[false, 'Off'], [true, 'On']].map(([k, lab]) => `<button type="button" class="chip${newDesign_() === k ? ' active' : ''}" onclick="setNewDesign_(${k})">${lab}</button>`).join('')}</span></div>
+    </div>` : ''}
     <div class="card">
       <h3>${L('Capo', 'קאפו')}</h3>
       <div class="settings-sub" style="margin:-4px 0 6px;">${L('Turn on to open every song in its original key, without a capo. When it’s off, songs open exactly as written (with the capo, if the song has one). You can still change the capo on any song under Advanced.', 'הפעילו כדי לפתוח כל שיר בסולם המקורי, בלי קאפו. כשזה כבוי, שירים נפתחים בדיוק כמו שהם כתובים (עם קאפו, אם יש לשיר). עדיין אפשר לשנות את הקאפו בכל שיר תחת "מתקדם".')}</div>
@@ -7841,6 +8007,342 @@ let floatBarPos = null;
 // inline) so the selection survives until Save/Cancel.
 let addToPlaylistSelection = new Set();
 
+/* ============================================================
+   NEW DESIGN (testing) - admins only, Settings › "Try the new design".
+   Everyone else keeps the current song page until it's launched.
+   Step 1: the song page. Reuses the app's own functions and saved data:
+   favorites, playlists, suggest fix, print, chord pictures, autoscroll,
+   record, and the saved transpose (user_song_transposes) + capo
+   (user_song_capos) - so nothing new is stored.
+   ============================================================ */
+const ND_KEY = 'jgc_new_design';
+function newDesign_() { try { return !!(currentUser && currentUser.isAdmin && localStorage.getItem(ND_KEY) === '1'); } catch (e) { return false; } }
+function setNewDesign_(on) {
+  try { localStorage.setItem(ND_KEY, on ? '1' : '0'); } catch (e) {}
+  ndCloseDock_(); playerState.songId = null;
+  document.body.classList.toggle('nd-on', newDesign_());
+  renderSettings_();
+  showToast(on ? 'New design is on (only for you). Open any song to try it.' : 'Back to the current design.');
+}
+let ndMore = false, ndMatching = null; // ⋯ open; { songId, t, c } while matching the video
+
+// Chord name with ♭/♯ and the ending raised: Bb7 -> B♭⁷, F#m7 -> F♯m⁷
+function ndChordHtml_(c) {
+  const m = String(c).match(/^([A-G])(#|b)?(m(?!aj))?(.*?)(\/([A-G])(#|b)?)?$/);
+  if (!m) return escapeHtml(c);
+  const acc = a => a === 'b' ? '♭' : a === '#' ? '♯' : '';
+  return m[1] + acc(m[2]) + (m[3] || '') + (m[4] ? `<sup>${escapeHtml(m[4])}</sup>` : '') + (m[5] ? '/' + m[6] + acc(m[7]) : '');
+}
+// The song's key (best guess - songs don't store a key): the first chord, or
+// the chord the song starts AND ends on.
+function ndKeyOf_(song, shift) {
+  if (!song || song.chords_lyrics === undefined) return null;
+  const list = chordsUsedIn(song.chords_lyrics, shift || 0);
+  if (!list.length) return null;
+  const root = c => { const m = String(c).match(/^([A-G](#|b)?)(m(?!aj))?/); return m ? m[1] + (m[3] || '') : c; };
+  return root(list[0]);
+}
+function ndOriginalCapo_(song) { return defaultCapoFor_(song); }
+function ndSaved_(songId) {
+  const t = effectiveMyTransposes()[songId], c = effectiveMyCapos()[songId];
+  return (t !== undefined && t !== null) || (c !== undefined && c !== null);
+}
+// Easiest capo for a key: try capo 0-7, open chords cost least, barre
+// chords most, a high capo a little. Stays as is with "Always show without capo".
+const ND_EASY = new Set(['C','A','G','E','D','Am','Em','Dm','A7','E7','D7','G7','C7','B7','Am7','Em7','Dm7','Cmaj7','Fmaj7','Gmaj7','Dmaj7','Amaj7','Asus2','Asus4','Dsus2','Dsus4','Esus4','Cadd9','Gsus4','E5','A5','D5','G5']);
+const ND_MED = new Set(['F','F7','Bm','Bm7','Bb','Fm','Gm','Cm','Fmaj7']);
+function ndShapeCost_(c) { c = String(c).replace(/\/.*$/, ''); return ND_EASY.has(c) ? 0 : ND_MED.has(c) ? 2 : 3; }
+function ndEasiestCapo_(song, t) {
+  if (!song || song.chords_lyrics === undefined || displayPrefs.capoMode === 'none') return playerState.capo;
+  let best = playerState.capo, bestCost = Infinity;
+  for (let c = 0; c <= 7; c++) {
+    const cost = chordsUsedIn(song.chords_lyrics, (song.capo || 0) - c + t).reduce((n, ch) => n + ndShapeCost_(ch), 0) + c * 0.5;
+    if (cost < bestCost) { bestCost = cost; best = c; }
+  }
+  return best;
+}
+// Every change is saved for this person: key (transpose) + capo. Back at the
+// original = nothing saved.
+function ndSaveKey_() {
+  const song = songs.find(s => s.id === playerState.songId); if (!song || !currentUser) return;
+  const orig = playerState.transpose === 0 && playerState.capo === ndOriginalCapo_(song);
+  saveMyTranspose_(song.id, orig ? null : (playerState.transpose || null));
+  saveMyCapo_(song.id, orig ? null : playerState.capo);
+}
+function ndTr_(d) { trackFeature_('transpose');
+  const song = songs.find(s => s.id === playerState.songId); if (!song) return;
+  if (ndMatching) ndMatching = null;
+  playerState.transpose = Math.max(-11, Math.min(11, (playerState.transpose || 0) + d));
+  playerState.capo = ndEasiestCapo_(song, playerState.transpose);
+  ndSaveKey_(); renderDetail();
+}
+function ndCapo_(d) {
+  if (ndMatching) ndMatching = null;
+  playerState.capo = Math.max(0, Math.min(11, playerState.capo + d));
+  ndSaveKey_(); renderDetail();
+}
+function ndBackToOriginal_() {
+  const song = songs.find(s => s.id === playerState.songId); if (!song) return;
+  ndMatching = null; playerState.transpose = 0; playerState.capo = ndOriginalCapo_(song);
+  ndSaveKey_(); ndCloseKeyPop_(); renderDetail(); showToast('Back to the original');
+}
+function ndKeyLabel_(song, t, capo) {
+  const k = ndKeyOf_(song, (song.capo || 0) + t); // what it sounds like
+  return { key: k ? ndChordHtml_(k) : (t ? (t > 0 ? '+' : '') + t : '—'), capo: capo ? 'capo ' + capo : 'no capo' };
+}
+function ndOpenKeyPop_(ev) {
+  if (ev) ev.stopPropagation();
+  let pop = document.getElementById('ndKeyPop');
+  if (pop) { ndCloseKeyPop_(); return; }
+  pop = document.createElement('div'); pop.id = 'ndKeyPop'; pop.className = 'nd-keypop';
+  document.body.appendChild(pop); ndRenderKeyPop_();
+  const r = document.querySelector('.nd-key').getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
+  pop.style.top = (r.bottom + 6) + 'px';
+}
+function ndCloseKeyPop_() { const p = document.getElementById('ndKeyPop'); if (p) p.remove(); }
+function ndRenderKeyPop_() {
+  const pop = document.getElementById('ndKeyPop'); if (!pop) return;
+  const song = songs.find(s => s.id === playerState.songId); if (!song) return;
+  const o = ndKeyLabel_(song, 0, ndOriginalCapo_(song)), m = ndKeyLabel_(song, playerState.transpose || 0, playerState.capo);
+  pop.innerHTML = (ndSaved_(song.id)
+      ? `<div class="kp-t">♥ Yours: <b>${m.key} · ${m.capo}</b><br><span class="muted" style="font-size:12px">Original: ${o.key} · ${o.capo}</span></div><button class="btn" style="width:100%" onclick="ndBackToOriginal_()">Back to original</button>`
+      : `<div class="kp-t">This is the original: <b>${o.key} · ${o.capo}</b><br><span class="muted" style="font-size:12px">Use − / + to change the key. It's saved for you automatically.</span></div>`)
+    + `<div class="kp-capo"><span>Capo <span style="font-size:11px">(same key, other chords)</span></span><span class="nd-step"><button onclick="ndCapo_(-1)">−</button><b>${playerState.capo}</b><button onclick="ndCapo_(1)">+</button></span></div>`;
+}
+document.addEventListener('click', e => { if (document.getElementById('ndKeyPop') && !e.target.closest('#ndKeyPop') && !e.target.closest('.nd-key .mid')) ndCloseKeyPop_(); });
+
+// Chord pictures row: Guitar / Ukulele / Piano / Names / Off (saved on this device)
+function ndStripMode_() { return displayPrefs.chordStrip === 'names' || displayPrefs.chordStrip === 'off' ? displayPrefs.chordStrip : (displayPrefs.instrument || 'guitar'); }
+function ndSetStrip_(v) {
+  if (v === 'names' || v === 'off') displayPrefs.chordStrip = v;
+  else { displayPrefs.chordStrip = 'pics'; displayPrefs.instrument = v; trackFeature_('instrument'); }
+  saveDisplayPrefs_(); renderDetail();
+}
+
+// Floating Auto-scroll button
+function ndPillHtml_() {
+  const lvl = Math.round(playerState.speed / 0.2), on = playerState.playing && !playerState.paused;
+  const rec = typeof recActive_ === 'function' && recActive_();
+  return `<div class="nd-pill${floatBarCollapsed ? ' collapsed' : ''}${on ? ' playing' : ''}${ndMore ? ' show-more' : ''}" id="ndPill">
+    <button class="go" onclick="ndPlay_()">${on ? '❚❚ <span class="lab">Pause</span>' : '▶ <span class="lab">Auto-scroll</span>'}</button>
+    <span class="sp"><button onclick="changeSpeed(-0.2)" title="Slower">−</button><span class="spv" id="ndSpeed">Speed ${lvl}</span><button onclick="changeSpeed(0.2)" title="Faster">+</button></span>
+    <button class="pi wait${playerState.delay ? ' on' : ''}" onclick="ndToggleWait_()" title="Wait 5 seconds before scrolling"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="pnum">5</span></button>
+    ${typeof recSupported_ === 'function' && recSupported_() ? `<button class="pi rec rec-mic${rec ? ' on' : ''}" onclick="toggleRecording_()" title="Record yourself playing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+    <button class="pi more" onclick="ndMore=!ndMore;ndPillRefresh_()" title="Show record">▸</button>` : ''}
+    <button class="pi col" onclick="floatBarCollapsed=!floatBarCollapsed;try{localStorage.setItem('jgc_float_collapsed',floatBarCollapsed?'1':'0')}catch(e){};ndPillRefresh_()" title="${floatBarCollapsed ? 'Show all' : 'Make smaller'}">${floatBarCollapsed ? '›' : '‹'}</button>
+  </div>`;
+}
+function ndPillRefresh_() { const p = document.getElementById('ndPill'); if (p) p.outerHTML = ndPillHtml_(); }
+function ndToggleWait_() { playerState.delay = !playerState.delay; ndPillRefresh_(); showToast(playerState.delay ? 'Waits 5 seconds before scrolling' : 'Starts right away'); }
+// ▶ starts, ❚❚ stops - your place in the song stays where it is.
+function ndPlay_() {
+  if (playerState.playing) { stopPlayMode(); return; }
+  if (playerState.delay) showToast('Starting in 5 seconds…');
+  togglePlay();
+}
+
+// Small YouTube player stuck to the bottom of the screen (opened from the icon).
+let ndDockFor = null;
+function ndSyncYouTube_(ytId) {
+  if (!ytId || view.name !== 'detail' || (ndDockFor && ndDockFor !== ytId)) ndCloseDock_();
+  const old = document.getElementById('ytHost'); if (old) { old.innerHTML = ''; old.dataset.yt = ''; old.className = ''; }
+  ndRenderMatch_();
+}
+function ndToggleDock_(ytId) { document.getElementById('ndDock') ? ndCloseDock_() : ndOpenDock_(ytId); }
+function ndOpenDock_(ytId) {
+  const song = songs.find(s => s.id === playerState.songId); if (!song || !ytId) return;
+  let d = document.getElementById('ndDock');
+  if (!d) { d = document.createElement('div'); d.id = 'ndDock'; d.className = 'nd-dock'; document.body.appendChild(d); }
+  _ytState = -1; ndDockFor = ytId;
+  d.innerHTML = `<div class="nd-player"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&playsinline=1&enablejsapi=1&rel=0${location.origin && location.origin.startsWith('http') ? '&origin=' + encodeURIComponent(location.origin) : ''}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="YouTube video"></iframe></div>
+    <div class="nd-dinfo"><div class="t" dir="auto">${escapeHtml(songDisplayTitle_(song))}</div><div class="s" dir="auto">${escapeHtml(fmtArtists_(song.artist))}</div><div class="nd-match" id="ndMatch" hidden></div></div>
+    <div class="nd-dbtns"><a class="nd-db" href="https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}" target="_blank" rel="noopener" title="Open on YouTube">↗</a><button class="nd-db" onclick="ndCloseDock_()" title="Close video">✕</button></div>`;
+  const ifr = d.querySelector('iframe'); if (ifr && typeof ytListen_ === 'function') ytListen_(ifr);
+  document.body.classList.add('nd-dock-open');
+  const ic = document.getElementById('ndYtBtn'); if (ic) ic.classList.add('on');
+  ndRenderMatch_(); ndPlaceDock_();
+  trackFeature_('youtube');
+}
+function ndCloseDock_() {
+  const d = document.getElementById('ndDock'); if (d) d.remove();
+  ndDockFor = null; document.body.classList.remove('nd-dock-open');
+  document.documentElement.style.removeProperty('--nd-dock-h');
+  const ic = document.getElementById('ndYtBtn'); if (ic) ic.classList.remove('on');
+  if (ndMatching) ndStopMatching_();
+}
+function ndPlaceDock_() { const d = document.getElementById('ndDock'); document.documentElement.style.setProperty('--nd-dock-h', (d ? d.offsetHeight : 0) + 'px'); }
+// The video is in the original key: offer to match it while it's open.
+function ndRenderMatch_() {
+  const row = document.getElementById('ndMatch'); if (!row) return;
+  const song = songs.find(s => s.id === playerState.songId); if (!song) { row.hidden = true; return; }
+  const orig = ndKeyLabel_(song, 0, 0).key, mine = ndKeyLabel_(song, playerState.transpose || 0, 0).key;
+  if (ndMatching && ndMatching.songId === song.id) { row.hidden = false; row.innerHTML = `Matching the video (${orig}) <button onclick="ndStopMatching_()">Back to my key</button>`; }
+  else if (playerState.transpose) { row.hidden = false; row.innerHTML = `Video is in ${orig}, you're in ${mine} <button onclick="ndMatchVideo_()">Match video</button>`; }
+  else row.hidden = true;
+  ndPlaceDock_();
+}
+function ndMatchVideo_() { // not saved - just for playing along
+  const song = songs.find(s => s.id === playerState.songId); if (!song) return;
+  ndMatching = { songId: song.id, t: playerState.transpose, c: playerState.capo };
+  playerState.transpose = 0; playerState.capo = ndEasiestCapo_(song, 0);
+  renderDetail(); showToast('Chords now match the video');
+}
+function ndStopMatching_() {
+  const m = ndMatching; ndMatching = null;
+  if (m && m.songId === playerState.songId) { playerState.transpose = m.t; playerState.capo = m.c; if (view.name === 'detail') renderDetail(); }
+}
+
+const ND_ICONS = {
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+  playlist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h12M3 12h12M3 18h8M18 14v6M15 17h6"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.7 3-5.7 3z"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  print: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>',
+  note: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  noteOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M3 3l18 18"/></svg>',
+};
+
+function renderDetailNew_(song, o) {
+  // Opening a song: use this person's saved capo too (their saved key is already applied).
+  if (!o.isSame) { const sc = effectiveMyCapos()[song.id]; if (sc !== undefined && sc !== null) playerState.capo = Number(sc) || 0; ndMatching = null; }
+  const t = playerState.transpose || 0;
+  const shift = (song.capo || 0) - playerState.capo + t;
+  const ytId = o.ytId, isFav = o.isFav, contentReady = o.contentReady;
+  const lab = ndKeyLabel_(song, t, playerState.capo);
+  const saved = ndSaved_(song.id) && !ndMatching;
+  const strip = ndStripMode_();
+  const used = contentReady ? chordsUsedIn(song.chords_lyrics, shift) : [];
+  const stripHtml = !contentReady ? '' : strip === 'off' ? '' : strip === 'names'
+    ? `<div class="nd-chips">${used.map(c => `<span class="chip chord-tap" data-chord="${escapeHtml(c)}">${ndChordHtml_(c)}</span>`).join('')}</div>`
+    : `<div class="nd-diags">${used.map(c => strip === 'guitar' ? chordDiagramPopoverHtml(c) : instrumentChordPopoverHtml_(c, strip)).join('')}</div>`;
+  const { languages, tags } = splitCategories(song.categories);
+  const chartInner = contentReady ? renderChart(song.chords_lyrics, shift) : (song._contentError ? (song._contentLimited ? `<div class="muted" style="padding:24px 4px">${escapeHtml(CHART_LIMIT_MSG)}</div>` : `<div class="muted" style="padding:24px 4px">Couldn’t load this chart — the connection is slow right now. <button class="btn" onclick="retrySongText_('${escapeHtml(song.id)}')">Try again</button></div>`) : '<div class="muted" style="padding:24px 4px">Loading chart…</div>');
+  const ic = (cls, title, onclick, svg, id) => `<button type="button" class="nd-ic ${cls}"${id ? ` id="${id}"` : ''} title="${title}" aria-label="${title}" onclick="${onclick}">${svg}</button>`;
+  return `<div class="nd-song">
+    ${o.backLink}
+    ${isDraft_(song) ? `<div class="draft-banner">✎ <b>Draft</b> — only admins can see this song. <button class="btn" style="padding:4px 12px;font-size:12.5px;margin-left:6px;" onclick="publishSongNow_('${song.id}')">Publish</button></div>` : ''}
+    <div class="nd-top">
+      <div class="nd-navs">${o.hasQueue ? `<button class="nd-nav" ${!o.queuePrevId ? 'disabled' : ''} onclick="goToQueueSong(-1)" title="Previous song">‹</button><button class="nd-nav" ${!o.queueNextId ? 'disabled' : ''} onclick="goToQueueSong(1)" title="Next song">›</button>` : ''}${view.fromShuffle ? `<button class="nd-nav" onclick="goRandomSong()" title="Shuffle again">${SVG_ICONS.shuffle}</button>` : ''}</div>
+      <div class="nd-icons">
+        ${ic('fav' + (isFav ? ' on' : ''), isFav ? 'Remove from favorites' : 'Favorite', `toggleFavoriteFor('${song.id}');renderDetail()`, ND_ICONS.heart)}
+        ${ic('', 'Add to playlist', `openAddToPlaylist('${song.id}')`, ND_ICONS.playlist)}
+        ${ytId ? ic(document.getElementById('ndDock') ? 'on' : '', 'Play the video', `ndToggleDock_('${escapeHtml(ytId)}')`, ND_ICONS.video, 'ndYtBtn') : ''}
+        ${ic('', uiLang === 'he' ? 'הצעת תיקון' : 'Suggest a fix', `openSuggestFix_('${song.id}')`, ND_ICONS.pencil)}
+        ${ic('', 'Print', `openPrintPreview('${song.id}')`, ND_ICONS.print)}
+      </div>
+    </div>
+    <div class="nd-titles"><h2 dir="auto">${escapeHtml(songDisplayTitle_(song))}</h2><div class="nd-by" dir="auto">${artistLinksHtml(song.artist, song.artist_hebrew)}</div>
+      ${effectiveIsAdmin() ? `<div class="nd-admin"><button class="btn secondary" onclick="goTo('edit',{id:'${song.id}'})">&#9998; Edit</button><button class="btn danger" onclick="deleteSongConfirm('${song.id}')">Delete</button></div>` : ''}</div>
+    <div class="nd-controls">
+      <div class="nd-ctl nd-key"><button onclick="ndTr_(-1)" title="Transpose down (lower key)">−</button><button class="mid" onclick="ndOpenKeyPop_(event)" title="Key &amp; capo"><span class="kline">${saved ? '<span class="yours" title="Your saved key &amp; capo">♥</span>' : ''}<span class="kv">${lab.key}</span></span><span class="kc">${lab.capo}</span></button><button onclick="ndTr_(1)" title="Transpose up (higher key)">+</button></div>
+      <label class="nd-ctl nd-sel" title="Chord pictures"><select onchange="ndSetStrip_(this.value)">${[['guitar', 'Guitar'], ['ukulele', 'Ukulele'], ['piano', 'Piano'], ['names', 'Names'], ['off', 'Off']].map(([v, l]) => `<option value="${v}"${strip === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <div class="nd-ctl"><button onclick="changeFontStep(-1)" title="Smaller text">A−</button><button onclick="changeFontStep(1)" title="Bigger text">A+</button></div>
+      <div class="nd-ctl"><button class="tg${playerState.bold ? ' on' : ''}" onclick="toggleBold()" title="Bold lyrics" style="font-weight:800">B</button></div>
+      <div class="nd-ctl"><button class="tg${playerState.showChords ? '' : ' on'}" onclick="toggleShowChords()" title="${playerState.showChords ? 'Hide chords (lyrics only)' : 'Show chords'}">${playerState.showChords ? ND_ICONS.note : ND_ICONS.noteOff}</button></div>
+    </div>
+    ${showReportForm ? renderReportForm(song) : ''}
+    ${stripHtml}
+    <div id="chartScroll" class="nd-chart${playerState.showChords ? '' : ' hide-chords'}" style="--chart-step:${playerState.fontSize || 0}px;--chart-fw:${playerState.bold ? 700 : 400};">${chartInner}</div>
+    <div class="grid-cats" style="margin-top:10px">${tags.map(x => `<span class="chip">${escapeHtml(x)}</span>`).join('')}${languages.map(l => `<span class="chip">${escapeHtml(l)}</span>`).join('')}</div>
+  </div>
+  ${ndPillHtml_()}`;
+}
+
+// ---- new design (testing), step 2: computer side panel ----
+// On a wide screen the song list stays open on the left: Songs (search +
+// filters), Browse (artists / categories / languages) and Playlists
+// (♥ Favorites first). Tapping a song opens it on the right, and ‹ › on the
+// song steps through the same list.
+let ndSide = { tab: 'songs', q: '', lang: '', cat: '', artist: '', sort: 'az', limit: 150 };
+function ndSideOn_() { return newDesign_() && window.innerWidth >= 1000 && !!currentUser && !['admin', 'edit'].includes(view.name); }
+function ndSongRows_() {
+  const q = ndSide.q.trim().toLowerCase();
+  let rows = visibleSongs_().filter(s => {
+    if (q && !((s.title || '') + ' ' + (s.title_hebrew || '') + ' ' + (s.artist || '') + ' ' + (s.artist_hebrew || '')).toLowerCase().includes(q)) return false;
+    const sc = splitCategories(s.categories);
+    if (ndSide.lang && !sc.languages.includes(ndSide.lang)) return false;
+    if (ndSide.cat && !sc.tags.includes(ndSide.cat)) return false;
+    if (ndSide.artist && !splitArtists(s.artist || '').includes(ndSide.artist)) return false;
+    return true;
+  });
+  if (ndSide.sort === 'new') rows.sort((a, b) => (Date.parse(b.date_added || '') || 0) - (Date.parse(a.date_added || '') || 0));
+  else rows.sort((a, b) => songDisplayTitle_(a).localeCompare(songDisplayTitle_(b)));
+  return rows;
+}
+function ndSavedTag_(s) {
+  if (!ndSaved_(s.id)) return '';
+  const t = Number(effectiveMyTransposes()[s.id]) || 0, cRaw = effectiveMyCapos()[s.id];
+  const c = (cRaw === undefined || cRaw === null) ? defaultCapoFor_(s) : Number(cRaw) || 0;
+  const k = ndKeyOf_(s, (s.capo || 0) + t);
+  return `<span class="nd-tag">♥ ${k ? ndChordHtml_(k) : (t ? (t > 0 ? '+' : '') + t : '')}${k || t ? ' · ' : ''}${c ? 'capo ' + c : 'no capo'}</span>`;
+}
+function ndRenderSide_(rebuild) {
+  const on = ndSideOn_();
+  document.body.classList.toggle('nd-wide', on);
+  let side = document.getElementById('ndSide');
+  if (!on) { if (side) side.hidden = true; return; }
+  if (!side) { side = document.createElement('aside'); side.id = 'ndSide'; side.className = 'nd-side'; document.body.appendChild(side); rebuild = true; }
+  side.hidden = false;
+  const hdr = document.querySelector('header'); document.documentElement.style.setProperty('--nd-head-h', (hdr ? hdr.offsetHeight : 56) + 'px');
+  if (!rebuild && side.dataset.built === '1') { // just move the highlight
+    side.querySelectorAll('.nd-si').forEach(el => el.classList.toggle('on', view.name === 'detail' && el.dataset.id === view.id));
+    return;
+  }
+  const list = side.querySelector('.nd-slist'); const keepTop = list ? list.scrollTop : 0;
+  const tabs = [['songs', t('nav_list')], ['browse', t('nav_browse')], ['playlists', t('nav_playlists')]];
+  let body = '';
+  if (ndSide.tab === 'songs') {
+    const rows = ndSongRows_();
+    const langs = LANGUAGE_VALUES.slice(), cats = {}; visibleSongs_().forEach(s => splitCategories(s.categories).tags.forEach(x => cats[x] = (cats[x] || 0) + 1));
+    const catList = Object.keys(cats).sort((a, b) => cats[b] - cats[a]);
+    const active = [ndSide.artist && 'Artist: ' + ndSide.artist, ndSide.lang, ndSide.cat].filter(Boolean);
+    body = `<div class="nd-stools"><input type="search" id="ndSideQ" placeholder="Search songs or artists…" value="${escapeHtml(ndSide.q)}" oninput="ndSide.q=this.value;ndSide.limit=150;ndRenderSideList_()" dir="auto">
+      <div class="nd-sfilters">
+        <select onchange="ndSide.lang=this.value;ndSide.limit=150;ndRenderSideList_()"><option value="">Language</option>${langs.map(l => `<option${ndSide.lang === l ? ' selected' : ''}>${escapeHtml(l)}</option>`).join('')}</select>
+        <select onchange="ndSide.cat=this.value;ndSide.limit=150;ndRenderSideList_()"><option value="">Category</option>${catList.map(c => `<option${ndSide.cat === c ? ' selected' : ''}>${escapeHtml(c)}</option>`).join('')}</select>
+        <select onchange="ndSide.sort=this.value;ndRenderSideList_()"><option value="az"${ndSide.sort === 'az' ? ' selected' : ''}>A–Z</option><option value="new"${ndSide.sort === 'new' ? ' selected' : ''}>Newest</option></select>
+      </div>
+      <div class="nd-sactive" id="ndSideActive">${active.length ? `${rows.length} songs · ${escapeHtml(active.join(' · '))} <a href="#" onclick="ndSideClear_();return false">Clear</a>` : `${rows.length} songs`}</div></div>
+      <div class="nd-slist" id="ndSideList">${ndSideRowsHtml_(rows)}</div>`;
+  } else if (ndSide.tab === 'browse') {
+    const count = fn => { const m = {}; visibleSongs_().forEach(s => fn(s).forEach(x => { if (x) m[x] = (m[x] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+    const grp = (title, entries, set) => `<div class="nd-sgroup">${title}</div>` + entries.map(([n, c]) => `<div class="nd-srow" data-v="${escapeHtml(n)}" onclick="${set}"><span dir="auto">${escapeHtml(n)}</span><span class="n">${c}</span></div>`).join('');
+    body = `<div class="nd-slist">${grp('Artists', count(s => splitArtists(s.artist || '')).slice(0, 300), "ndSidePick_('artist',this.dataset.v)")}${grp('Categories', count(s => splitCategories(s.categories).tags), "ndSidePick_('cat',this.dataset.v)")}${grp('Languages', count(s => splitCategories(s.categories).languages), "ndSidePick_('lang',this.dataset.v)")}</div>`;
+  } else {
+    const mine = playlists.filter(p => p.owner_email === currentUser.email);
+    const shared = playlists.filter(p => p.owner_email !== currentUser.email && p.visibility === 'shared');
+    const row = p => `<div class="nd-srow" onclick="goTo('playlistDetail',{id:'${p.id}'})"><span dir="auto">${escapeHtml(p.title)}</span><span class="n">${p.song_ids ? p.song_ids.length : (typeof p.song_count === 'number' ? p.song_count : '')}</span></div>`;
+    body = `<div class="nd-slist"><div class="nd-srow fav" onclick="songTab='favorites';goTo('list')"><span>♥ Favorites</span><span class="n">${effectiveFavorites().length}</span></div>
+      ${mine.map(row).join('')}${shared.length ? `<div class="nd-sgroup">Shared with me</div>${shared.map(row).join('')}` : ''}
+      <div class="nd-srow add" onclick="createPlaylistPrompt()">+ New playlist</div>
+      <div class="nd-srow add" onclick="goTo('playlists')">Public playlists ›</div></div>`;
+  }
+  side.innerHTML = `<div class="nd-stabs">${tabs.map(([k, l]) => `<button class="${ndSide.tab === k ? 'on' : ''}" onclick="ndSide.tab='${k}';ndRenderSide_(true)">${l}</button>`).join('')}</div>${body}`;
+  side.dataset.built = '1';
+  const nl = side.querySelector('.nd-slist'); if (nl) nl.scrollTop = keepTop;
+}
+function ndSideRowsHtml_(rows) {
+  const shown = rows.slice(0, ndSide.limit), ids = rows.map(r => r.id);
+  window._ndSideIds = ids;
+  return shown.map((s, i) => `<div class="nd-si${view.name === 'detail' && view.id === s.id ? ' on' : ''}" data-id="${s.id}" onclick="ndSideOpen_(${i})"><div class="txt"><div class="t" dir="auto">${escapeHtml(songDisplayTitle_(s))}</div><div class="a" dir="auto">${escapeHtml(fmtArtists_(s.artist))}</div></div>${ndSavedTag_(s)}</div>`).join('')
+    + (rows.length > shown.length ? `<button class="nd-smore" onclick="ndSide.limit+=300;ndRenderSideList_()">Show more (${rows.length - shown.length})</button>` : '')
+    + (!rows.length ? '<div class="nd-sactive" style="padding:12px">No songs match.</div>' : '');
+}
+function ndRenderSideList_() {
+  const el = document.getElementById('ndSideList'); if (!el) { ndRenderSide_(true); return; }
+  const rows = ndSongRows_(); el.innerHTML = ndSideRowsHtml_(rows);
+  const a = document.getElementById('ndSideActive');
+  const active = [ndSide.artist && 'Artist: ' + ndSide.artist, ndSide.lang, ndSide.cat].filter(Boolean);
+  if (a) a.innerHTML = active.length ? `${rows.length} songs · ${escapeHtml(active.join(' · '))} <a href="#" onclick="ndSideClear_();return false">Clear</a>` : `${rows.length} songs`;
+}
+function ndSideOpen_(i) { const ids = window._ndSideIds || []; goTo('detail', { id: ids[i], queue: ids, queueIdx: i }); }
+function ndSidePick_(k, v) { ndSide.artist = ''; ndSide.lang = ''; ndSide.cat = ''; ndSide.q = ''; ndSide[k] = v; ndSide.tab = 'songs'; ndSide.limit = 150; ndRenderSide_(true); }
+function ndSideClear_() { ndSide.artist = ''; ndSide.lang = ''; ndSide.cat = ''; ndSide.q = ''; ndSide.limit = 150; ndRenderSide_(true); }
+// Artist names on the song page fill the side list with that artist's songs.
+function ndShowArtist_(name) { ndSidePick_('artist', name); }
+window.addEventListener('resize', () => { if (newDesign_()) ndRenderSide_(); });
+
 function renderDetail() {
   const song = songs.find(s => s.id === view.id);
   if (!song) { document.getElementById('app').innerHTML = '<div class="empty">Song not found.</div>'; return; }
@@ -7898,7 +8400,7 @@ function renderDetail() {
     : backPl
       ? `<span class="backlink" onclick="goTo('playlistDetail',{id:'${backPl.id}'})" dir="auto">‹ Back to ${escapeHtml(backPl.title || 'Playlist')}</span>`
       : `<span class="backlink" onclick="goTo('list')">‹ Back to Songs</span>`;
-  let html = `${backLink}
+  let html = newDesign_() ? renderDetailNew_(song, { isSame: isSameSongAsBefore, ytId, isFav, contentReady, hasQueue, queuePrevId, queueNextId, backLink }) : `${backLink}
     <div class="song-header">
       <div>${isDraft_(song) ? `<div class="draft-banner">✎ <b>Draft</b> — only admins can see this song. <button class="btn" style="padding:4px 12px;font-size:12.5px;margin-left:6px;" onclick="publishSongNow_('${song.id}')">Publish</button></div>` : ''}<h2 style="margin-bottom:2px" dir="auto">${escapeHtml(songDisplayTitle_(song))}</h2><div class="meta" dir="auto">${artistLinksHtml(song.artist, song.artist_hebrew)}</div></div>
       ${(view.fromShuffle || effectiveIsAdmin()) ? `<div style="display:flex;gap:8px">
@@ -7988,6 +8490,7 @@ function renderDetail() {
   if (keepPageY !== null) window.scrollTo(0, keepPageY);
   if (wasScrolling) startScroll(true);
   if (playerState.playing) initPlayFloatBar();
+  if (newDesign_()) { const bn = document.getElementById('bottomNav'); document.documentElement.style.setProperty('--nd-nav-h', (bn && bn.offsetParent ? bn.offsetHeight : 0) + 'px'); ndRenderKeyPop_(); }
   if (contentReady) fitChordsUsedChips();
   syncYouTube_(ytId, playerState.playing);
 }
@@ -8010,8 +8513,8 @@ window.addEventListener('message', e => {
   let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
   if (!d || typeof d !== 'object') return;
   if (d.event === 'onStateChange' && typeof d.info === 'number') _ytState = d.info;
-  if (_ytState === 1) trackFeature_('youtube');
   else if ((d.event === 'infoDelivery' || d.event === 'initialDelivery') && d.info && typeof d.info.playerState === 'number') _ytState = d.info.playerState;
+  if (_ytState === 1) trackFeature_('youtube');
 });
 function ytListen_(iframe) {
   let n = 0;
@@ -8023,6 +8526,7 @@ function ytListen_(iframe) {
 }
 const YT_POS_KEY = 'jgc_ytmini_pos';
 function syncYouTube_(ytId, mini) {
+  if (newDesign_() || document.getElementById('ndDock')) { if (view.name !== 'detail') ndCloseKeyPop_(); if (newDesign_()) return ndSyncYouTube_(ytId); ndCloseDock_(); }
   const app = document.getElementById('app');
   let host = document.getElementById('ytHost');
   if (!mini) { _ytClosedFor = null; _ytMiniShown = null; }
@@ -8179,6 +8683,7 @@ function changeSpeed(delta) { trackFeature_('autoscroll_speed');
   if (playerState.playing) {
     const label = document.querySelector('#playFloatBar .speed-group span');
     if (label) label.textContent = playerState.speed.toFixed(1) + 'x';
+    const nl = document.getElementById('ndSpeed'); if (nl) nl.textContent = 'Speed ' + Math.round(playerState.speed / 0.2);
     return;
   }
   renderDetail();
@@ -8239,12 +8744,13 @@ function togglePlay() { trackFeature_('autoscroll');
   if (playerState.delay) { setTimeout(startScroll, 5000); } else { startScroll(); }
 }
 function startScroll(keepRemainder) {
-  const el = document.getElementById('chartScroll'); if (!el) return;
+  const nd = newDesign_();
+  const el = nd ? (document.scrollingElement || document.documentElement) : document.getElementById('chartScroll'); if (!el) return;
   clearInterval(playerState.timer);
   if (!keepRemainder) playerState.scrollRemainder = 0;
   acquireWakeLock_();
   playerState.timer = setInterval(() => {
-    if (!el.isConnected) { stopPlayMode(); return; }
+    if (!el.isConnected || (nd && (view.name !== 'detail' || !document.getElementById('chartScroll')))) { stopPlayMode(); return; }
     // At slow speeds (e.g. 0.2x = 0.14px per tick) the per-tick amount is
     // under a pixel, and some browsers' scrollTop rounds sub-pixel writes
     // away on the very next read - so el.scrollTop += 0.14 keeps reading
@@ -8268,6 +8774,7 @@ function startScroll(keepRemainder) {
       // up - until they explicitly tap Stop.
       clearInterval(playerState.timer);
       playerState.timer = null;
+      if (nd) { stopPlayMode(); return; }
       playerState.paused = true;
       updatePlayFloatBarPauseBtn();
     }
@@ -8296,6 +8803,7 @@ function pausePlay() {
   updatePlayFloatBarPauseBtn();
 }
 function updatePlayFloatBarPauseBtn() {
+  if (typeof ndPillRefresh_ === 'function') ndPillRefresh_();
   const btn = document.querySelector('#playFloatBar .play-btn:not(.stop-btn)');
   if (!btn) return;
   btn.textContent = playerState.paused ? '▶' : '⏸';
@@ -9395,7 +9903,8 @@ function renderPlaylists() {
   const shared = playlists.filter(p => p.owner_email !== currentUser.email && p.visibility === 'shared' && (p.shared_with||[]).some(s => (typeof s === 'string' ? s : s.email) === currentUser.email));
   const pub = playlists.filter(p => p.visibility === 'public' && p.owner_email !== currentUser.email);
   let html = `<div class="searchRow"><div class="spacer"></div><button class="btn" onclick="createPlaylistPrompt()">+ New Playlist</button></div>`;
-  html += `<h2>My Playlists</h2>` + (mine.length? renderPlaylistCards(mine, 'lg') : '<div class="muted">None yet.</div>');
+  const favCard = newDesign_() ? `<div class="playlist-grid size-lg" style="margin-bottom:10px"><div class="playlist-card" onclick="songTab='favorites';goTo('list')"><div style="font-size:30px;color:var(--chord);line-height:1">♥</div><div class="title">Favorites</div><div class="muted">${effectiveFavorites().length} songs · Private</div></div></div>` : '';
+  html += `<h2>My Playlists</h2>` + favCard + (mine.length? renderPlaylistCards(mine, 'lg') : (favCard ? '' : '<div class="muted">None yet.</div>'));
   html += `<h2>Shared with me</h2>` + (shared.length? renderPlaylistCards(shared, 'lg') : '<div class="muted">None yet.</div>');
   html += `<h2>Public Playlists</h2>` + publicPlaylistsSearchRowHtml_() + `<div id="publicPlaylistsListWrap"></div>`;
   document.getElementById('app').innerHTML = html;
@@ -10699,8 +11208,24 @@ function requestGroups_() {
 function requestsFilteredSorted_() {
   if (requestsFocusId) return requestsCache.filter(r => r.id === requestsFocusId);
   if (requestsDupFocus) { const g = requestGroups_(); return sortRequests_(requestsCache.filter(r => g.group[r.id] === requestsDupFocus)); }
-  return sortRequests_(filterRequestsSearch_(filterRequests(requestsCache)));
+  let list = filterRequestsSearch_(filterRequests(requestsCache));
+  if (requestsOnlyMulti || requestsOnlyInApp) {
+    const g = requestGroups_();
+    if (requestsOnlyMulti) list = list.filter(r => g.group[r.id] && g.size[g.group[r.id]] > 1);
+    if (requestsOnlyInApp) list = list.filter(r => g.inApp[r.id]);
+  }
+  return sortRequests_(list);
 }
+// Extra filters: only songs requested more than once / only "In app?" ones.
+let requestsOnlyMulti = false, requestsOnlyInApp = false;
+function toggleRequestsMulti_() {
+  requestsOnlyMulti = !requestsOnlyMulti;
+  // Showing repeat requests: list the most requested first.
+  if (requestsOnlyMulti) requestsSort = { key: 'dups', dir: 1 };
+  else if (requestsSort.key === 'dups') requestsSort = { key: 'created_at', dir: -1 };
+  adminRequestsPage = 0; requestsSelected.clear(); renderAdminRequestsList_();
+}
+function toggleRequestsInApp_() { requestsOnlyInApp = !requestsOnlyInApp; adminRequestsPage = 0; requestsSelected.clear(); renderAdminRequestsList_(); }
 function toggleRequestRowSelected(id) {
   if (requestsSelected.has(id)) requestsSelected.delete(id); else requestsSelected.add(id);
   renderAdminRequestsList_();
@@ -10773,7 +11298,7 @@ function requestSortValue_(r, key) {
     case 'user': return (r.user_name || r.user_email || '').toLowerCase();
     case 'note': return (r.note || '').toLowerCase();
     case 'lyrics': return (r.lyrics || '').trim() ? 0 : 1; // requests WITH lyrics first
-    case 'dups': { const g = requestGroups_(); const k = g.group[r.id]; return -(k ? g.size[k] : 0); } // most requested first
+    case 'dups': { const g = requestGroups_(); const k = g.group[r.id]; return k ? -g.size[k] + (Number(k.slice(1)) + 1) / 1e7 : 0; } // most requested first, same song kept together
     default: return Date.parse(r.created_at) || 0;
   }
 }
@@ -10809,7 +11334,10 @@ function renderAdminRequestsList_() {
   const selOn = adminSelectMode.requests;
   const filterBar = `<div class="admin-toolbar">` + filterChipsHtml(
     [{key:'pending',title:'Pending'},{key:'needs_lyrics',title:'Looking for lyrics'},{key:'added',title:'Added'},{key:'declined',title:'Declined'},{key:'archived',title:'Archived'}],
-    requestsFilter, 'toggleRequestsFilter') + `<button type="button" class="chip${requestsSort.key === 'dups' ? ' active' : ''}" style="cursor:pointer;" onclick="requestsSort = requestsSort.key === 'dups' ? { key: 'created_at', dir: -1 } : { key: 'dups', dir: 1 };adminRequestsPage=0;renderAdminRequestsList_()" title="Songs with the most requests first">Most requested first</button>` + selectModeBtnHtml_('requests') + `</div>`;
+    requestsFilter, 'toggleRequestsFilter') + `<span class="req-xfilters">
+      <button type="button" class="chip req-xf${requestsOnlyMulti ? ' on' : ''}" onclick="toggleRequestsMulti_()" title="Only songs requested by more than one person">×2+ requests</button>
+      <button type="button" class="chip req-xf${requestsOnlyInApp ? ' on' : ''}" onclick="toggleRequestsInApp_()" title="Only requests that look like a song already in the app">In app?</button>
+      <button type="button" class="chip req-xf${requestsSort.key === 'dups' ? ' on' : ''}" onclick="requestsSort = requestsSort.key === 'dups' ? { key: 'created_at', dir: -1 } : { key: 'dups', dir: 1 };adminRequestsPage=0;renderAdminRequestsList_()" title="Songs with the most requests first">Sort: most requested</button></span>` + selectModeBtnHtml_('requests') + `</div>`;
   const pageRows = pageSlice(filtered, adminRequestsPage);
   const pageAllSelected = pageRows.length > 0 && pageRows.every(r => requestsSelected.has(r.id));
   const dupBar = requestsDupFocus ? `<div class="focus-banner">Showing ${filtered.length} requests for what looks like the same song. <span class="adv-link" onclick="requestsDupFocus=null;renderAdminRequestsList_()">Show all requests</span></div>` : '';
@@ -12567,6 +13095,11 @@ function render() {
   renderHeaderTitle();
   renderNav();
   renderBottomNav();
+  try { ndRenderPhoneNav_(); } catch (e) {}
+  try {
+    const sig = newDesign_() ? [songs.length, effectiveFavorites().length, playlists.length, Object.keys(effectiveMyTransposes()).length, Object.keys(effectiveMyCapos()).length, uiLang].join('|') : '';
+    ndRenderSide_(sig !== window._ndSideSig); window._ndSideSig = sig;
+  } catch (e) {}
   renderViewAsBanner();
   if (!CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL.indexOf('PASTE_YOUR') === 0) {
     document.getElementById('app').innerHTML = `<div class="card"><h2>One setup step left</h2>
