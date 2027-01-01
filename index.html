@@ -109,6 +109,8 @@
   .req-dup-badge,.req-inapp-badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;cursor:pointer;font-family:inherit;line-height:1.5;}
   .req-dup-badge{background:#e8f1ff;border:1px solid #9cbcf0;color:#1d4ea8;}
   .req-inapp-badge{background:#fff3d6;border:1px solid #e9c46a;color:#8a5a00;}
+  .search-group-head{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 4px 4px}
+  .search-group-head:first-child{margin-top:4px}
   /* ---- new design (testing) ---- */
   .nd-listhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
   .nd-listhead h2{margin:0;font-size:20px}
@@ -7144,7 +7146,24 @@ function artistLabel_(en) {
   if (uiLang !== 'he') return en;
   return artistHebrewMapCached_()[en] || en;
 }
+// Search results: songs whose TITLE matches come first, then songs by a
+// matching ARTIST, then songs that only match in the LYRICS. Inside each
+// group the usual order (A-Z / newest / favorites order) is kept.
+function searchRank_(s) {
+  const raw = (filters.q || '').trim(); if (!raw) return 0;
+  const q = raw.toLowerCase();
+  if ((s.title || '').toLowerCase().includes(q) || (s.title_hebrew || '').includes(raw)) return 0;
+  const heArtistHits = englishArtistsMatchingHebrew_(raw);
+  if ((s.artist || '').toLowerCase().includes(q) || (s.artist_hebrew || '').includes(raw) || (heArtistHits.size && splitArtists(s.artist).some(a => heArtistHits.has(a)))) return 1;
+  return 2;
+}
 function filteredSongs() {
+  const list = filteredSongsBase_();
+  if (!(filters.q || '').trim()) return list;
+  const rank = new Map(list.map(s => [s.id, searchRank_(s)]));
+  return list.sort((a, b) => rank.get(a.id) - rank.get(b.id)); // stable: keeps the order inside each group
+}
+function filteredSongsBase_() {
   const heArtistHits = englishArtistsMatchingHebrew_(filters.q);
   let list = songs.filter(s => {
     if (songTab === 'drafts' ? !isDraft_(s) : isDraft_(s)) return false;
@@ -7478,7 +7497,13 @@ function renderSongListBody() {
     // here too via filters + goTo('list')) gets a Next/Prev-Song queue now —
     // it's just the current filtered/sorted list, same as a playlist's.
     const queueIds = list.map(s => s.id);
-    html = pageSlice(list, songListPage).map(s => songRowHtml(s, queueIds)).join('') + pagerHtml(list.length, songListPage, 'changeSongPage');
+    let lastRank = -1;
+    const heads = uiLang === 'he' ? ['שם השיר', 'אמן', 'במילים'] : ['Song titles', 'Artists', 'In the lyrics'];
+    html = pageSlice(list, songListPage).map(s => {
+      if (!(filters.q || '').trim()) return songRowHtml(s, queueIds);
+      const r = searchRank_(s), head = r !== lastRank ? `<div class="search-group-head">${heads[r]}</div>` : '';
+      lastRank = r; return head + songRowHtml(s, queueIds);
+    }).join('') + pagerHtml(list.length, songListPage, 'changeSongPage');
   }
   body.innerHTML = html + lyricSearchCtaHtml_() + otherTabMatchesHtml_(list) + requestFromSearchHtml_(list);
   if (favoritesReorderable() && list.length > 1) {
@@ -8300,6 +8325,7 @@ function ndSongRows_() {
   });
   if (ndSide.sort === 'new') rows.sort((a, b) => (Date.parse(b.date_added || '') || 0) - (Date.parse(a.date_added || '') || 0));
   else rows.sort((a, b) => songDisplayTitle_(a).localeCompare(songDisplayTitle_(b)));
+  if (q) { const inTitle = s => ((s.title || '') + ' ' + (s.title_hebrew || '')).toLowerCase().includes(q); rows.sort((a, b) => (inTitle(a) ? 0 : 1) - (inTitle(b) ? 0 : 1)); }
   return rows;
 }
 function ndSavedTag_(s) {
