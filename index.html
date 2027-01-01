@@ -110,8 +110,14 @@
   .req-dup-badge{background:#e8f1ff;border:1px solid #9cbcf0;color:#1d4ea8;}
   .req-inapp-badge{background:#fff3d6;border:1px solid #e9c46a;color:#8a5a00;}
   /* ---- new design (testing) ---- */
+  .nd-listhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
+  .nd-listhead h2{margin:0;font-size:20px}
+  .nd-listhead .backlink{width:100%}
+  .nd-sort{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;margin:0}
+  .nd-sort select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--teal-dark)}
   .nd-side{position:fixed;left:0;top:var(--nd-head-h,56px);bottom:0;width:300px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:15}
-  body.nd-wide main#app{margin-left:300px}
+  body.nd-wide main#app{margin-left:300px;margin-right:0;max-width:none;padding-left:max(18px, calc((100vw - 300px - 920px) / 2));padding-right:max(18px, calc((100vw - 300px - 920px) / 2))}
+  body.nd-wide main#app.admin-wide{padding-left:max(18px, calc((100vw - 300px - 1400px) / 2));padding-right:max(18px, calc((100vw - 300px - 1400px) / 2))}
   body.nd-wide footer{margin-left:300px}
   body.nd-wide .nd-pill{left:calc(50% + 150px)}
   body.nd-wide .nd-dock{left:300px}
@@ -119,7 +125,7 @@
   .nd-stabs button{flex:1;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;padding:7px 0;border-radius:8px;color:var(--muted);cursor:pointer}
   .nd-stabs button.on{background:var(--card);color:var(--teal-dark);box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .nd-stools{padding:0 12px 8px}
-  .nd-stools input{width:100%;box-sizing:border-box;margin:0 0 6px}
+  .nd-stools input{width:100%;box-sizing:border-box;margin:0 0 6px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text)}
   .nd-sfilters{display:flex;gap:6px}
   .nd-sfilters select{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:6px 4px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--teal-dark)}
   .nd-sactive{font-size:12px;color:var(--muted);margin-top:6px}
@@ -139,8 +145,8 @@
   .nd-srow .n{color:var(--muted);font-size:12px}
   .nd-srow.fav{font-weight:700}
   .nd-srow.add{color:var(--teal-dark);font-weight:600}
-  .nd-contact{display:none;margin-left:auto;align-items:center;gap:5px;background:none;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-  .nd-contact svg{width:15px;height:15px}
+  .nd-contact{display:none;margin-left:auto;align-items:center;justify-content:center;background:none;border:0;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;padding:0}
+  .nd-contact svg{width:22px;height:22px}
   .nd-tabs{display:none;gap:4px;margin:10px 12px 0;padding:4px;background:rgba(127,127,127,.1);border-radius:10px}
   .nd-tabs button{flex:1;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;padding:8px 0;border-radius:8px;color:var(--muted);cursor:pointer}
   .nd-tabs button.active{background:var(--card);color:var(--teal-dark);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -163,7 +169,11 @@
   .nd-by{font-size:15px;margin-top:3px;font-weight:600}
   .nd-admin{display:flex;gap:8px;justify-content:center;margin-top:8px}
   .nd-admin .btn{padding:4px 12px;font-size:12.5px}
-  .nd-controls{display:flex;justify-content:center;gap:6px;margin:12px 0 10px;flex-wrap:nowrap}
+  .nd-controls{display:flex;justify-content:center;gap:6px;margin:12px 0 10px;flex-wrap:nowrap;align-items:stretch}
+  .nd-controls .nd-ctl{height:40px;box-sizing:border-box}
+  .nd-controls .nd-ctl button{font-size:13px;height:34px}
+  .nd-controls .nd-ctl button.tg{min-width:34px}
+  .nd-controls .nd-key>button:not(.mid){font-size:17px}
   .nd-ctl{display:inline-flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2px}
   .nd-ctl button{border:0;background:transparent;min-width:30px;height:34px;border-radius:9px;font:inherit;font-size:14px;font-weight:700;color:var(--teal-dark);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
   .nd-ctl button:hover{background:rgba(74,155,155,.12)}
@@ -178,7 +188,7 @@
   .nd-key .kc{font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap}
   @media (min-width:700px){ .nd-key .mid{flex-direction:row;gap:6px} .nd-key .kc{font-size:12px} }
   .nd-sel{padding:2px 4px}
-  .nd-sel select{border:0;background:transparent;font:inherit;font-weight:700;font-size:13px;color:var(--teal-dark);height:34px;padding:0 2px;cursor:pointer;max-width:82px}
+  .nd-sel select{border:0;background:transparent;font:inherit;font-weight:700;font-size:13px;color:var(--teal-dark);height:34px;line-height:34px;padding:0 2px;margin:0;cursor:pointer;max-width:82px;box-shadow:none}
   .nd-keypop{position:fixed;z-index:60;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:12px;width:250px}
   .nd-keypop .kp-t{font-size:13px;margin-bottom:8px}
   .nd-keypop .kp-t b{color:var(--teal-dark)}
@@ -6705,7 +6715,9 @@ function goBackFrom_() {
   goTo(name, rest);
   restoreScroll_(f.ui && f.ui.y);
 }
+let ndListSort = 'new'; // new design: Songs sort - 'new' | 'az'
 function goTo(name, extra) {
+  if (name === 'list' && newDesign_() && !(extra && extra.keepTab)) songTab = 'all';
   // Leaving the Tuner page: always release the microphone rather than
   // leaving it listening in the background on whatever screen comes next.
   if (view.name === 'tuner' && name !== 'tuner' && typeof stopTunerSilently_ === 'function') stopTunerSilently_();
@@ -6809,7 +6821,7 @@ function ndRenderPhoneNav_() {
   let cb = document.getElementById('ndContactBtn');
   if (on && currentUser) {
     if (!cb) { cb = document.createElement('button'); cb.id = 'ndContactBtn'; cb.className = 'nd-contact'; cb.onclick = () => goTo('contact'); const ua = document.getElementById('userArea'); if (ua && ua.parentNode) ua.parentNode.insertBefore(cb, ua); }
-    cb.innerHTML = `<span class="nav-badge-host">${SVG_ICONS.contact || ''}${navBadgeHtml_('contact')}</span><span>${t('nav_contact')}</span>`;
+    cb.innerHTML = `<span class="nav-badge-host">${SVG_ICONS.contact || ''}${navBadgeHtml_('contact')}</span>`; cb.title = t('nav_contact'); cb.setAttribute('aria-label', t('nav_contact'));
   } else if (cb) cb.remove();
 }
 function ndRenderDrawerNav_() {
@@ -6965,6 +6977,17 @@ function tileIconHtml(t) {
   return t.emoji || '';
 }
 function renderHome() {
+  if (newDesign_()) {
+    const he = uiLang === 'he';
+    const tile = (onclick, icon, title, desc) => `<div class="home-tile" onclick="${onclick}"><div class="home-tile-icon">${icon}</div><div><div class="home-tile-title">${title}</div><div class="home-tile-desc">${desc}</div></div></div>`;
+    document.getElementById('app').innerHTML =
+      tile("goTo('list')", SVG_ICONS.list || '', t('nav_list'), he ? 'כל השירים, החדשים ראשונים.' : 'All the songs, newest first.')
+      + tile("goTo('playlists')", SVG_ICONS.playlists || '', t('nav_playlists'), he ? 'המועדפים, השירים המוכרים והפלייליסטים שלכם.' : 'Your favorites, known songs and playlists.')
+      + tile("goTo('profile')", SVG_ICONS.profile || '', he ? 'פרופיל' : 'Profile', he ? 'השם והתמונה שלכם.' : 'Your name and photo.')
+      + tile('shareApp()', SVG_ICONS.share || '', t('home_share_title'), t('home_share_desc'))
+      + (effectiveIsAdmin() ? tile("goTo('admin')", SVG_ICONS.admin || '', t('nav_admin'), he ? 'בקשות, הודעות, משתמשים ונתונים.' : 'Requests, messages, users and stats.') : '');
+    return;
+  }
   // Admin is intentionally NOT a home tile — it's only for the teacher, so
   // it lives solely in the nav bar (already conditional on isAdmin there).
   const tiles = HOME_TILES.slice();
@@ -7138,6 +7161,7 @@ function filteredSongs() {
     return true;
   });
   if (songTab === 'favorites') list = list.filter(s => effectiveFavorites().includes(s.id));
+  if (newDesign_() && songTab === 'all' && ndListSort === 'new') return list.sort((a, b) => (Date.parse(b.date_added || '') || 0) - (Date.parse(a.date_added || '') || 0));
   if (songTab === 'known') list = list.filter(songKnown);
   if (songTab === 'new') {
     list = list.filter(isNewSong);
@@ -7270,7 +7294,15 @@ function saveRename_() {
 function renderList() {
   const activeFilterChip = filters.artist ? `Artist: ${filters.artist}` : filters.language ? `Language: ${filters.language}` : filters.tag ? `Tag: ${filters.tag}` : null;
 
-  let html = `<div class="subtabs song-tabs">
+  if (newDesign_() && songTab === 'new') songTab = 'all';
+  let html = newDesign_() ? (songTab === 'favorites' || songTab === 'known'
+      ? `<div class="nd-listhead"><span class="backlink" onclick="goTo('playlists')">‹ ${t('nav_playlists')}</span><h2>${songTab === 'favorites' ? '♥ ' + t('songtab_favorites') : '✓ ' + t('songtab_known')}</h2></div>`
+      : `<div class="nd-listhead"><h2>${t('songtab_all')}</h2><label class="nd-sort">${uiLang === 'he' ? 'מיון:' : 'Sort:'} <select onchange="ndListSort=this.value;songListPage=0;render()"><option value="new"${ndListSort === 'new' ? ' selected' : ''}>${uiLang === 'he' ? 'החדשים ראשונים' : 'Newest first'}</option><option value="az"${ndListSort === 'az' ? ' selected' : ''}>${uiLang === 'he' ? 'א–ת / A–Z' : 'A–Z'}</option></select></label></div>`)
+    + `<div class="searchRow">
+      <input type="text" id="searchBox" placeholder="${t('search_placeholder')}" value="${escapeHtml(filters.q)}">
+      <button class="btn secondary icon-btn-round" onclick="goRandomSong()" title="${t('random_song')}" aria-label="${t('random_song')}" style="border-radius:50%;width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;">${SVG_ICONS.shuffle}</button>
+      ${effectiveIsAdmin() ? `<button class="btn" onclick="goTo('edit')">${t('add_song_btn')}</button>` : ''}
+    </div>` : `<div class="subtabs song-tabs">
       <button class="${songTab==='new'?'active':''}" onclick="songTab='new';songListPage=0;render()">${SONG_TAB_ICONS.new}<span>${t('songtab_new')}</span></button>
       <button class="${songTab==='all'?'active':''}" onclick="songTab='all';songListPage=0;render()">${SONG_TAB_ICONS.all}<span>${t('songtab_all')}</span></button>
       <button class="${songTab==='favorites'?'active':''}" onclick="songTab='favorites';songListPage=0;render()">${SONG_TAB_ICONS.favorites}<span>${t('songtab_favorites')}</span></button>
@@ -8255,7 +8287,7 @@ function renderDetailNew_(song, o) {
 // (♥ Favorites first). Tapping a song opens it on the right, and ‹ › on the
 // song steps through the same list.
 let ndSide = { tab: 'songs', q: '', lang: '', cat: '', artist: '', sort: 'az', limit: 150 };
-function ndSideOn_() { return newDesign_() && window.innerWidth >= 1000 && !!currentUser && !['admin', 'edit'].includes(view.name); }
+function ndSideOn_() { return newDesign_() && window.innerWidth >= 1000 && !!currentUser; }
 function ndSongRows_() {
   const q = ndSide.q.trim().toLowerCase();
   let rows = visibleSongs_().filter(s => {
@@ -8313,7 +8345,8 @@ function ndRenderSide_(rebuild) {
     const mine = playlists.filter(p => p.owner_email === currentUser.email);
     const shared = playlists.filter(p => p.owner_email !== currentUser.email && p.visibility === 'shared');
     const row = p => `<div class="nd-srow" onclick="goTo('playlistDetail',{id:'${p.id}'})"><span dir="auto">${escapeHtml(p.title)}</span><span class="n">${p.song_ids ? p.song_ids.length : (typeof p.song_count === 'number' ? p.song_count : '')}</span></div>`;
-    body = `<div class="nd-slist"><div class="nd-srow fav" onclick="songTab='favorites';goTo('list')"><span>♥ Favorites</span><span class="n">${effectiveFavorites().length}</span></div>
+    body = `<div class="nd-slist"><div class="nd-srow fav" onclick="songTab='favorites';goTo('list',{keepTab:true})"><span>♥ ${t('songtab_favorites')}</span><span class="n">${effectiveFavorites().length}</span></div>
+      <div class="nd-srow fav" onclick="songTab='known';goTo('list',{keepTab:true})"><span>✓ ${t('songtab_known')}</span><span class="n"></span></div>
       ${mine.map(row).join('')}${shared.length ? `<div class="nd-sgroup">Shared with me</div>${shared.map(row).join('')}` : ''}
       <div class="nd-srow add" onclick="createPlaylistPrompt()">+ New playlist</div>
       <div class="nd-srow add" onclick="goTo('playlists')">Public playlists ›</div></div>`;
@@ -9903,7 +9936,8 @@ function renderPlaylists() {
   const shared = playlists.filter(p => p.owner_email !== currentUser.email && p.visibility === 'shared' && (p.shared_with||[]).some(s => (typeof s === 'string' ? s : s.email) === currentUser.email));
   const pub = playlists.filter(p => p.visibility === 'public' && p.owner_email !== currentUser.email);
   let html = `<div class="searchRow"><div class="spacer"></div><button class="btn" onclick="createPlaylistPrompt()">+ New Playlist</button></div>`;
-  const favCard = newDesign_() ? `<div class="playlist-grid size-lg" style="margin-bottom:10px"><div class="playlist-card" onclick="songTab='favorites';goTo('list')"><div style="font-size:30px;color:var(--chord);line-height:1">♥</div><div class="title">Favorites</div><div class="muted">${effectiveFavorites().length} songs · Private</div></div></div>` : '';
+  const favCard = newDesign_() ? `<div class="playlist-grid size-lg" style="margin-bottom:10px"><div class="playlist-card" onclick="songTab='favorites';goTo('list',{keepTab:true})"><div style="font-size:30px;color:var(--chord);line-height:1">♥</div><div class="title">${t('songtab_favorites')}</div><div class="muted">${effectiveFavorites().length} songs · Private</div></div>
+      <div class="playlist-card" onclick="songTab='known';goTo('list',{keepTab:true})"><div style="font-size:28px;color:var(--teal);line-height:1">✓</div><div class="title">${t('songtab_known')}</div><div class="muted">${uiLang === 'he' ? 'שירים עם אקורדים שאתם מכירים' : 'Songs with chords you know'}</div></div></div>` : '';
   html += `<h2>My Playlists</h2>` + favCard + (mine.length? renderPlaylistCards(mine, 'lg') : (favCard ? '' : '<div class="muted">None yet.</div>'));
   html += `<h2>Shared with me</h2>` + (shared.length? renderPlaylistCards(shared, 'lg') : '<div class="muted">None yet.</div>');
   html += `<h2>Public Playlists</h2>` + publicPlaylistsSearchRowHtml_() + `<div id="publicPlaylistsListWrap"></div>`;
